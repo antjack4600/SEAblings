@@ -18,14 +18,10 @@ export default function LandingPage() {
   const m = t(lang);
   const [visualHeight, setVisualHeight] = useState<number | null>(null);
 
-  // Redirect signed-in users: if they have a profile, → feed; otherwise → profile.
+  // Signed-in users go straight to the feed. Profile details are optional and
+  // reachable from the footer; the sign-in flow never detours through /profile.
   useEffect(() => {
-    if (user) {
-      fetch(`/api/profile/exists?uid=${encodeURIComponent(user.uid)}`)
-        .then((r) => r.json())
-        .then((d) => window.location.replace(d.exists ? "/feed" : "/profile"))
-        .catch(() => window.location.replace("/feed"));
-    }
+    if (user) window.location.replace("/feed");
   }, [user]);
 
   // iOS Safari does not resize dvh for the virtual keyboard. When the visual
