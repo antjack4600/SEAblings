@@ -14,6 +14,12 @@ const inputClass =
   "w-full rounded-md border border-border bg-card px-3 py-2 text-foreground placeholder:text-foreground/40";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function firebaseErrorCode(err: unknown): string | undefined {
+  if (typeof err !== "object" || err === null || !("code" in err)) return undefined;
+  const code = (err as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
+}
+
 export default function AuthForm({ title }: { title?: string }) {
   const { lang } = useLanguageStore();
   const m = t(lang);
@@ -40,12 +46,12 @@ export default function AuthForm({ title }: { title?: string }) {
       try {
         await signInWithEmailAndPassword(auth, emailNorm, password);
         successMsg = m.signedInMsg;
-      } catch (err: any) {
+      } catch (err: unknown) {
         // Firebase email-enumeration protection turns "no such user" into
         // auth/invalid-credential (and auth/invalid-login-credentials on some
         // SDKs). Treat that as a signup attempt, but do not create an account
         // for an existing user who simply mistyped their password.
-        const code = err?.code;
+        const code = firebaseErrorCode(err);
         const looksLikeNewUser =
           code === "auth/user-not-found" ||
           code === "auth/invalid-credential" ||
@@ -55,8 +61,8 @@ export default function AuthForm({ title }: { title?: string }) {
           try {
             await createUserWithEmailAndPassword(auth, emailNorm, password);
             successMsg = m.signupMsg;
-          } catch (createErr: any) {
-            if (createErr?.code === "auth/email-already-in-use") {
+          } catch (createErr: unknown) {
+            if (firebaseErrorCode(createErr) === "auth/email-already-in-use") {
               setMsg(m.errorMsg);
               setBusy(false);
               return;

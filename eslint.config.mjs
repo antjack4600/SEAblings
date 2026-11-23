@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local Python tooling and generated artifacts are not app source.
+    ".venv/**",
+    "data/**",
+    "session-artifacts/**",
   ]),
 ]);
 
