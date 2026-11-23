@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { roundRobinFeed } from "@/lib/equalCoverage";
 import { LANGUAGES } from "@/i18n/config";
-import { LANGUAGE_BASE } from "@/lib/feedTranslations";
+import { FEED_TRANSLATIONS, LANGUAGE_BASE } from "@/lib/feedTranslations";
 import type { Post, PostTranslation } from "@/lib/types";
 
 function parseTranslations(raw: Post["translations"]): Record<string, PostTranslation> {
@@ -16,7 +16,13 @@ function parseTranslations(raw: Post["translations"]): Record<string, PostTransl
 }
 
 function localizePost(post: Post, lang: string) {
-  const translations = parseTranslations(post.translations);
+  let translations = parseTranslations(post.translations);
+  // Authored translations live in code. Use them when a row has not been
+  // seeded yet (e.g. an older database or a stale build cache) so switching
+  // language always changes the headline instead of silently falling back.
+  if (Object.keys(translations).length === 0 && FEED_TRANSLATIONS[post.id]) {
+    translations = FEED_TRANSLATIONS[post.id];
+  }
   const chain = [lang, LANGUAGE_BASE[lang], "en"].filter(Boolean) as string[];
   let chosen: PostTranslation | undefined;
   for (const code of chain) {
