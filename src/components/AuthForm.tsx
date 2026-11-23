@@ -41,9 +41,28 @@ export default function AuthForm({ title }: { title?: string }) {
         await signInWithEmailAndPassword(auth, emailNorm, password);
         successMsg = m.signedInMsg;
       } catch (err: any) {
-        if (err?.code === "auth/user-not-found") {
-          await createUserWithEmailAndPassword(auth, emailNorm, password);
-          successMsg = m.signupMsg;
+        // Firebase email-enumeration protection turns "no such user" into
+        // auth/invalid-credential (and auth/invalid-login-credentials on some
+        // SDKs). Treat that as a signup attempt, but do not create an account
+        // for an existing user who simply mistyped their password.
+        const code = err?.code;
+        const looksLikeNewUser =
+          code === "auth/user-not-found" ||
+          code === "auth/invalid-credential" ||
+          code === "auth/invalid-login-credentials" ||
+          code === "auth/wrong-password";
+        if (looksLikeNewUser) {
+          try {
+            await createUserWithEmailAndPassword(auth, emailNorm, password);
+            successMsg = m.signupMsg;
+          } catch (createErr: any) {
+            if (createErr?.code === "auth/email-already-in-use") {
+              setMsg(m.errorMsg);
+              setBusy(false);
+              return;
+            }
+            throw createErr;
+          }
         } else {
           throw err;
         }
