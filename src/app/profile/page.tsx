@@ -30,7 +30,7 @@ const inputClass =
 // Username: no spaces, must contain at least one letter, allows Unicode/language of choice
 function isValidUsername(v: string): boolean {
   const t = v.trim();
-  return t.length > 0 && !/\\s/.test(t) && /[^\\d\\W]/.test(t);
+  return t.length > 0 && !/\s/.test(t) && /\p{L}/u.test(t);
 }
 
 // Letter avatar used when the user has not uploaded a picture yet.
@@ -132,8 +132,14 @@ export default function ProfilePage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
-    if (!isValidUsername(name)) {
+    if (!isValidUsername(username)) {
       setMsg("Username must not contain spaces and must include at least one letter.");
+      setBusy(false);
+      return;
+    }
+    // Names may contain spaces; only reject values with no letters at all.
+    if (name.trim() && !/[\p{L}]/u.test(name)) {
+      setMsg("Name must include at least one letter.");
       setBusy(false);
       return;
     }
