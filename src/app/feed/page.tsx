@@ -1,6 +1,8 @@
 // src/app/feed/page.tsx — sign-in gate and localized community news feed.
 "use client";
 import { useEffect, useState } from "react";
+import { getAuth, signOut } from "firebase/auth";
+import { getFirebaseApp } from "@/firebase";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 import { LANGUAGES } from "@/i18n/config";
@@ -18,6 +20,14 @@ export default function FeedPage() {
   const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+
+  async function onSignOut() {
+    try {
+      await signOut(getAuth(getFirebaseApp()));
+    } finally {
+      window.location.replace("/");
+    }
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -66,7 +76,16 @@ export default function FeedPage() {
       <div className="mx-auto max-w-2xl space-y-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-foreground">{m.feedTitle}</h1>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="min-h-[36px] rounded-md border border-border px-3 text-xs font-medium text-foreground/80 hover:bg-card"
+            >
+              Sign out
+            </button>
+          </div>
         </header>
         {loading ? (
           <p className="text-sm text-foreground/60">{m.loading}</p>

@@ -1,7 +1,7 @@
 // src/app/settings/page.tsx — Settings: dark mode, language, change password, delete account.
 "use client";
 import { useState } from "react";
-import { deleteUser, getAuth, updatePassword } from "firebase/auth";
+import { deleteUser, getAuth, signOut, updatePassword } from "firebase/auth";
 import { getFirebaseApp } from "@/firebase";
 import { useMode, type Mode } from "@/hooks/useMode";
 import { t } from "@/i18n/t";
@@ -54,6 +54,14 @@ export default function SettingsPage() {
       setPwMsg(m.errorMsg);
     } finally {
       setPwBusy(false);
+    }
+  }
+
+  async function signOutAccount() {
+    try {
+      await signOut(getAuth(getFirebaseApp()));
+    } finally {
+      window.location.replace("/");
     }
   }
 
@@ -179,6 +187,15 @@ export default function SettingsPage() {
                 {m.deleteAccountHeader}
               </button>
               {delMsg && <p className="text-xs text-gold">{delMsg}</p>}
+            </div>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={signOutAccount}
+                className="w-full rounded-md border border-border px-3 py-2 font-medium text-foreground/80 hover:bg-card"
+              >
+                Sign out
+              </button>
             </div>
           </div>
         )}
