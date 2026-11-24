@@ -11,6 +11,7 @@ import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import AuthForm from "@/components/AuthForm";
 import Footer from "@/components/Footer";
 import PostCard from "@/components/PostCard";
+import AseanFlags from "@/components/AseanFlags";
 import type { Post } from "@/lib/types";
 
 export default function FeedPage() {
@@ -87,8 +88,16 @@ export default function FeedPage() {
             </button>
           </div>
         </header>
+        {/* Hero strip — the ASEAN flag row sits under the header like a strip of stars. */}
+        <div data-feed-hero className="feed-hero">
+          <AseanFlags />
+        </div>
         {loading ? (
-          <p className="text-sm text-foreground/60">{m.loading}</p>
+          <ul aria-label={m.loading} className="feed-skeleton">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i} className="feed-skeleton-card" aria-hidden="true" />
+            ))}
+          </ul>
         ) : posts.length === 0 ? (
           <p className="text-sm text-foreground/60">{m.feedEmpty}</p>
         ) : (
