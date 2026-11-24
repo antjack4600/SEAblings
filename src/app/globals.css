@@ -282,6 +282,22 @@ body {
   border: 1px solid var(--border);
 }
 
+/* Feed — card media headers */
+.feed-media {
+  margin: 0 0 0.5rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--card);
+}
+.feed-media-img,
+.feed-media-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+}
+
 /* Feed — stories rail (top) and floating logo */
 .feed-stories {
   display: flex;

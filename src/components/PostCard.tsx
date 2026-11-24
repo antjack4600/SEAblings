@@ -56,6 +56,15 @@ export default function PostCard({
   const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
   return (
     <article data-post-card className="feed-card">
+      {post.media_url && (
+        <div className="feed-media">
+          {post.kind === "video" ? (
+            <video controls className="feed-media-video" src={post.media_url} />
+          ) : (
+            <img src={post.media_url} alt={post.title} className="feed-media-img" />
+          )}
+        </div>
+      )}
       <div className="feed-card-icons">
         <span className="feed-icon-chip feed-icon-avatar" data-icon="avatar" title={user?.email ?? "Community"}>
           {avatar}
@@ -73,9 +82,6 @@ export default function PostCard({
       <h2 data-post-title className="feed-card-title">{post.title || "(untitled)"}</h2>
       {post.summary && (
         <p className="feed-card-summary">{post.summary}</p>
-      )}
-      {post.media_url && (
-        <video controls className="feed-card-media" src={post.media_url} />
       )}
       <div className="feed-card-meta">
         {post.country_code && (
