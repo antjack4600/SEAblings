@@ -1,10 +1,46 @@
 import type { Post } from "@/lib/types";
+import { useAuth } from "@/app/providers/AuthProvider";
+import { LANGUAGES } from "@/i18n/config";
 import Comments from "@/components/Comments";
 
-function formatDate(value: string, locale: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+// Country codes used in the feed (equal-coverage map + seeded posts) → flags.
+const COUNTRY_FLAGS: Record<string, string> = {
+  indonesia: "🇮🇩",
+  malaysia: "🇲🇾",
+  philippines: "🇵🇭",
+  thailand: "🇹🇭",
+  vietnam: "🇻🇳",
+  myanmar: "🇲🇲",
+  cambodia: "🇰🇭",
+  laos: "🇱🇦",
+  brunei: "🇧🇳",
+  east_timor: "🇹🇱",
+  "east timor": "🇹🇱",
+  singapore: "🇸🇬",
+  united_states: "🇺🇸",
+  unitedstates: "🇺🇸",
+};
+
+function countryFlag(code?: string): string {
+  if (!code) return "🌐";
+  return COUNTRY_FLAGS[code.toLowerCase().replaceAll(" ", "_")] ?? COUNTRY_FLAGS[code.toLowerCase()] ?? "🌐";
+}
+
+function languageChip(code?: string): string {
+  if (!code) return "—";
+  const lang = LANGUAGES.find((l) => l.code === code);
+  return lang ? lang.name : code;
+}
+
+function timeAgo(iso: string, locale: string): string {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const ms = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(ms) || ms >= 0) return rtf.format(0, "day");
+  const mins = Math.floor(-ms / 60000);
+  const hours = Math.floor(mins / 60);
+  if (mins < 1) return rtf.format(Math.floor(-ms / 1000), "second");
+  if (hours < 24) return rtf.format(-hours, "hour");
+  return rtf.format(Math.floor(-hours / 24), "day");
 }
 
 export default function PostCard({
@@ -16,24 +52,39 @@ export default function PostCard({
   locale: string;
   originalLabel: string;
 }) {
+  const { user } = useAuth();
+  const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
   return (
-    <article data-post-card className="rounded-lg border border-border bg-card p-4 shadow-sm">
-      <h2 data-post-title className="font-bold text-foreground">{post.title || "(untitled)"}</h2>
+    <article data-post-card className="feed-card">
+      <div className="feed-card-icons">
+        <span className="feed-icon-chip feed-icon-avatar" data-icon="avatar" title={user?.email ?? "Community"}>
+          {avatar}
+        </span>
+        <span className="feed-icon-chip" data-icon="country" title={post.country_code ?? "Community"}>
+          {countryFlag(post.country_code)}
+        </span>
+        <span className="feed-icon-chip" data-icon="language" title={languageChip(post.language_code)}>
+          {languageChip(post.language_code)}
+        </span>
+        <span className="feed-icon-chip" data-icon="time">
+          {post.created_at ? timeAgo(post.created_at, locale) : ""}
+        </span>
+      </div>
+      <h2 data-post-title className="feed-card-title">{post.title || "(untitled)"}</h2>
       {post.summary && (
-        <p className="mt-2 text-sm text-foreground/80 leading-relaxed">{post.summary}</p>
+        <p className="feed-card-summary">{post.summary}</p>
       )}
       {post.media_url && (
-        <video controls className="w-full mt-3 rounded-md" src={post.media_url} />
+        <video controls className="feed-card-media" src={post.media_url} />
       )}
-      <div className="mt-3 text-xs text-foreground/50">
-        {post.country_code} · {formatDate(post.created_at, locale)}
-        {post.originalLanguage && (
-          <span data-post-original className="ml-2 rounded bg-accent/10 px-2 py-0.5">
-            {originalLabel}: {post.originalLanguage}
+      <div className="feed-card-meta">
+        {post.country_code && (
+          <span data-post-original className="feed-original">
+            {originalLabel}: {post.originalLanguage ?? post.language_code}
           </span>
         )}
+        <Comments postId={post.id} />
       </div>
-      <Comments postId={post.id} />
     </article>
   );
 }
