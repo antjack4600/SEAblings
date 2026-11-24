@@ -282,6 +282,46 @@ body {
   border: 1px solid var(--border);
 }
 
+/* Feed — stories rail (top) and floating logo */
+.feed-stories {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.feed-stories-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.feed-stories-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.feed-stories-rail::-webkit-scrollbar { display: none; }
+.feed-story-chip {
+  flex-shrink: 0;
+  min-width: 1.75rem;
+  height: 1.625rem;
+  font-size: 0.85rem;
+  padding: 0 0.5rem;
+}
+.feed-floating {
+  position: fixed;
+  right: 0.75rem;
+  top: 0.75rem;
+  z-index: 9;
+}
+.feed-floating .feed-logo {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 0 10px rgba(13, 156, 168, 0.5));
+}
+
 /* Feed — skeleton placeholders while the feed loads. */
 .feed-skeleton {
   display: flex;

@@ -5,7 +5,7 @@ import { useLanguageStore } from "@/i18n/store";
 import { LANGUAGES } from "@/i18n/config";
 import { t } from "@/i18n/t";
 
-const ASEAN = [
+export const ASEAN = [
   { region: "ID", flag: "🇮🇩" },
   { region: "MY", flag: "🇲🇾" },
   { region: "SG", flag: "🇸🇬" },
@@ -18,6 +18,8 @@ const ASEAN = [
   { region: "PH", flag: "🇵🇭" },
   { region: "TL", flag: "🇹🇱" },
 ];
+
+export const stripFlags = ASEAN;
 
 export default function AseanFlags() {
   const { lang } = useLanguageStore();

@@ -18,6 +18,7 @@ export interface Messages {
   feedTitle: string;
   feedEmpty: string;
   loading: string;
+  storiesLabel?: string; // optional — falls back to "Stories"
   settingsLink: string;
   ariaLanguageLabel: string;
   // Settings

@@ -12,6 +12,8 @@ import AuthForm from "@/components/AuthForm";
 import Footer from "@/components/Footer";
 import PostCard from "@/components/PostCard";
 import AseanFlags from "@/components/AseanFlags";
+import ShaderBackground from "@/components/ShaderBackground";
+import FeedStories from "@/components/FeedStories";
 import type { Post } from "@/lib/types";
 
 export default function FeedPage() {
@@ -73,7 +75,9 @@ export default function FeedPage() {
   }
 
   return (
-    <main data-feed className="min-h-full px-4 py-8">
+    <>
+      <ShaderBackground />
+      <main data-feed className="min-h-full px-4 py-8">
       <div className="mx-auto max-w-2xl space-y-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-foreground">{m.feedTitle}</h1>
@@ -88,6 +92,8 @@ export default function FeedPage() {
             </button>
           </div>
         </header>
+        {/* Stories rail — horizontally scrollable ASEAN flag chips. */}
+        <FeedStories />
         {/* Hero strip — the ASEAN flag row sits under the header like a strip of stars. */}
         <div data-feed-hero className="feed-hero">
           <AseanFlags />
@@ -113,5 +119,10 @@ export default function FeedPage() {
         <Footer />
       </div>
     </main>
+      {/* Floating logo — a gentle bob like the landing page, sitting near the top right. */}
+      <div className="feed-floating" aria-hidden="true">
+        <img src="/SEAb lings_Only_logo.svg" alt="" width={96} height={96} className="logo-float feed-logo" />
+      </div>
+    </>
   );
 }
