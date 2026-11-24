@@ -144,7 +144,7 @@ export function seedDb(): void {
     [7, 'br', 'brunei', 'text', 'Kebakaran hutan di Brunei', 'Artikel tentang hutan Brunei', 'Kebakaran hutan'],
     [8, 'rki', 'east-timor', 'text', 'Hari Timor Timur', 'Tentang kemerdekaan Timor Leste', 'Hari kemerdekaan'],
     [9, 'lo', 'laos', 'text', 'ການສະແດງການພາກຕົກລັດ', 'ການສະແດງການພາກຕົກລັດ', 'ການສະແດງ'],
-    [10, 'en', 'united_states', 'text', 'ASEAN Forest Report', 'Report on ASEAN forest conservation', 'Forest conservation'],
+    [10, 'en', 'philippines', 'text', 'ASEAN Forest Report', 'Report on ASEAN forest conservation', 'Forest conservation'],
   ];
   for (const p of seededPosts) {
     initPostsStmt.run(p[0], p[1], p[2], p[3], p[4], p[5], p[6]);

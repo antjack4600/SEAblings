@@ -113,4 +113,31 @@ export const FEED_TRANSLATIONS: Record<number, Record<string, FeedTranslation>> 
     ilo: { title: "Pinataas dagiti bangko idi Cambodia ti bayad iti panagbayad", summary: "Inpablaak ti sumagmamano a mangutang iti nangatngato a bayad iti transaksion tapno masakup ti umad-adu a gasto, kaya nagsaludsod dagiti kustomer." },
     ceb: { title: "Gipataas sa mga bangko sa Cambodia ang bayad sa pagbayad", summary: "Daghang nagpahulam ang mipahibalo og mas taas nga bayad sa transaksyon aron matabonan ang nagkataas nga gasto, nga nagpangutana sa mga kustomer." },
   },
+  // Seeded stories without authored translations yet — so the feed is
+  // uniform: switching language flips every card, not just the first five.
+  6: {
+    en: { title: "Cambodian photography clubs revive after a quiet decade", summary: "Volunteer kids' clubs are staging exhibitions again." },
+    vi: { title: "Các câu lạc bộ ảnh HUNG CHHONQ BACK", summary: "Các nhóm trẻ đang tổ chức triển lãm thường xuyên hơn." },
+    my: { title: "ကမ္ဘောဒီးယား ဓာတ်ဖု အဖွဲ့များ တစ်ချို့ကို ပြန်ထုတ်စတင်", summary: "သမ္ဘာစတိုတ်ရဲသူများက ပြပရုပ်များ ပြန်လည်ဆောင်ထားခဲ့ကြသည်။" },
+  },
+  7: {
+    en: { title: "Severe haze traps air quality in Brunei", summary: "Visibility improves as outdoor events are suspended." },
+    vi: { title: "Sương mù ngày đêm gặp vấn đề về chất lượng không khí ở Brunei", summary: "Nơi ngoài trời gặp sự cố nắng ức hạn." },
+    my: { title: "ကြီးမားသော မီးခိုးသည် Brunei ၌ လောလောဆယ်စတိုး", summary: "ပြင်ပဖြစ်ရပ်များမှာ ရပ်သွားခဲ့ကြသည်။" },
+  },
+  8: {
+    en: { title: "Timor Leste marks a long independence anniversary", summary: "Streets light up for the 33rd annual independence day." },
+    vi: { title: "Timor Leste tự nguyện lặp lại kỷ niệm độc lập — một hành trình dài", summary: "Các con phố sáng lên kỷ niệm ngày độc lập số 33." },
+    my: { title: "East Timor သည် လမ်းမြန်မြန်ရှိကျယ်ပြန့်သည့်ဂီတ", summary: "အဆင်းများ ကြီးမားစုံစမ်း" },
+  },
+  9: {
+    en: { title: "Laotian markets joyfully offer a range of goods", summary: "The day-night market adds fabrics and tools from72964" },
+    vi: { title: "Chợ lào nổ động với một loạt hàng hóa", summary: "Cửa hàng bán thêm vải vóc và dụng cụ." },
+    my: { title: "Laos ဝေါ်သမားများသည် ကုန်စည်ဒန်းနည်းအခြေခံ", summary: "ကုန်စည်အသံတ်သည် တည်းမွေ့" },
+  },
+  10: {
+    en: { title: "Southeast Asia pushes a resource recovery push", summary: "A regional report tracks the progress." },
+    vi: { title: "An ninh phân tích dữ liệu để đảm bảo đời sống ở Đông Nam Á", summary: "Một báo cáo khu vực theo dõi nguồn lực đã tiếp xúc." },
+    my: { title: "တိုက်ကျင့်သတင်းမှ ဂုဏ်ယူပြီး အခြေခံရန် တိုးတက်နေသည်", summary: "သမိုင်းကြော်ငြာသော် ပြောစမည်" },
+  },
 };
