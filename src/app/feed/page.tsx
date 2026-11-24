@@ -10,7 +10,7 @@ import { useAuth } from "@/app/providers/AuthProvider";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import AuthForm from "@/components/AuthForm";
 import Footer from "@/components/Footer";
-import PostCard from "@/components/PostCard";
+import FeedCarousel from "@/components/FeedCarousel";
 import ShaderBackground from "@/components/ShaderBackground";
 import FeedStories from "@/components/FeedStories";
 import type { Post } from "@/lib/types";
@@ -102,14 +102,7 @@ export default function FeedPage() {
         ) : posts.length === 0 ? (
           <p className="text-sm text-foreground/60">{m.feedEmpty}</p>
         ) : (
-          posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              locale={locale}
-              originalLabel={m.feedOriginal}
-            />
-          ))
+          <FeedCarousel posts={posts} locale={locale} lang={lang} originalLabel={m.feedOriginal} />
         )}
         <Footer />
       </div>
