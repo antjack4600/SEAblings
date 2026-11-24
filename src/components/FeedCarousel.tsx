@@ -18,7 +18,7 @@ export default function FeedCarousel({
   originalLabel: string;
 }) {
   const [index, setIndex] = useState(0);
-  const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
+  const swipeStartXRef = useRef<number | null>(null);
   const lastKeyRef = useRef<string | null>(null);
   const atLast = index >= posts.length - 1;
 
@@ -58,12 +58,13 @@ export default function FeedCarousel({
   // (Buttons and arrows below do the same for mouse/keyboard.)
   const handlePointerDown = (e: React.PointerEvent) => {
     if (e.target instanceof HTMLElement && e.target.closest("button")) return;
-    setSwipeStartX(e.clientX);
+    swipeStartXRef.current = e.clientX;
   };
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (swipeStartX === null) return;
-    const delta = e.clientX - swipeStartX;
-    setSwipeStartX(null);
+    const start = swipeStartXRef.current;
+    swipeStartXRef.current = null;
+    if (start === null) return;
+    const delta = e.clientX - start;
     if (Math.abs(delta) > 50) step(delta > 0 ? -1 : 1);
   };
 
