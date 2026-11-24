@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import FeedCarousel from "@/components/FeedCarousel";
 import ShaderBackground from "@/components/ShaderBackground";
 import FeedStories from "@/components/FeedStories";
+import FeedSidebar from "@/components/FeedSidebar";
 import type { Post } from "@/lib/types";
 
 export default function FeedPage() {
@@ -22,6 +23,10 @@ export default function FeedPage() {
   const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [country, setCountry] = useState<string | null>(null);
+  const visiblePosts = country
+    ? posts.filter((post) => post.country_code.toLowerCase() === country.toLowerCase())
+    : posts;
 
   async function onSignOut() {
     try {
@@ -77,36 +82,34 @@ export default function FeedPage() {
     <>
       <ShaderBackground />
       <main data-feed className="min-h-full px-4 py-8">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-foreground">{m.feedTitle}</h1>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="min-h-[36px] rounded-md border border-border px-3 text-xs font-medium text-foreground/80 hover:bg-card"
-            >
-              Sign out
-            </button>
+        <div className="feed-shell mx-auto">
+          <FeedSidebar country={country} onSelectCountry={setCountry} onSignOut={onSignOut} />
+          <div className="feed-main space-y-4">
+            <header className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-2xl font-bold text-foreground">{m.feedTitle}</h1>
+            </header>
+            {/* Stories rail — horizontally scrollable ASEAN flag chips, centred above the posts. */}
+            <FeedStories />
+            {country ? (
+              <p className="feed-filter-note" role="status">
+                Showing stories from <strong>{country}</strong> · use the sidebar to clear the filter.
+              </p>
+            ) : null}
+            {loading ? (
+              <ul aria-label={m.loading} className="feed-skeleton">
+                {[0, 1, 2, 3].map((i) => (
+                  <li key={i} className="feed-skeleton-card" aria-hidden="true" />
+                ))}
+              </ul>
+            ) : visiblePosts.length === 0 ? (
+              <p className="text-sm text-foreground/60">{m.feedEmpty}</p>
+            ) : (
+              <FeedCarousel posts={visiblePosts} locale={locale} lang={lang} originalLabel={m.feedOriginal} />
+            )}
+            <Footer />
           </div>
-        </header>
-        {/* Stories rail — horizontally scrollable ASEAN flag chips (the feed's single flags row). */}
-        <FeedStories />
-        {loading ? (
-          <ul aria-label={m.loading} className="feed-skeleton">
-            {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="feed-skeleton-card" aria-hidden="true" />
-            ))}
-          </ul>
-        ) : posts.length === 0 ? (
-          <p className="text-sm text-foreground/60">{m.feedEmpty}</p>
-        ) : (
-          <FeedCarousel posts={posts} locale={locale} lang={lang} originalLabel={m.feedOriginal} />
-        )}
-        <Footer />
-      </div>
-    </main>
+        </div>
+      </main>
       {/* Floating logo — a gentle bob like the landing page, sitting near the top right. */}
       <div className="feed-floating" aria-hidden="true">
         <img src="/SEAb lings_Only_logo.svg" alt="" width={96} height={96} className="logo-float feed-logo" />
