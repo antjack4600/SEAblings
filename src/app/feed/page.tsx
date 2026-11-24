@@ -11,7 +11,6 @@ import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import AuthForm from "@/components/AuthForm";
 import Footer from "@/components/Footer";
 import PostCard from "@/components/PostCard";
-import AseanFlags from "@/components/AseanFlags";
 import ShaderBackground from "@/components/ShaderBackground";
 import FeedStories from "@/components/FeedStories";
 import type { Post } from "@/lib/types";
@@ -92,12 +91,8 @@ export default function FeedPage() {
             </button>
           </div>
         </header>
-        {/* Stories rail — horizontally scrollable ASEAN flag chips. */}
+        {/* Stories rail — horizontally scrollable ASEAN flag chips (the feed's single flags row). */}
         <FeedStories />
-        {/* Hero strip — the ASEAN flag row sits under the header like a strip of stars. */}
-        <div data-feed-hero className="feed-hero">
-          <AseanFlags />
-        </div>
         {loading ? (
           <ul aria-label={m.loading} className="feed-skeleton">
             {[0, 1, 2, 3].map((i) => (
