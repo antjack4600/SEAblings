@@ -54,14 +54,15 @@ export default function PostCard({
 }) {
   const { user } = useAuth();
   const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
+  const mediaUrl: string | undefined = post.media_url ?? undefined;
   return (
     <article data-post-card className="feed-card">
-      {post.media_url && (
+      {mediaUrl && (
         <div className="feed-media">
           {post.kind === "video" ? (
-            <video controls className="feed-media-video" src={post.media_url} />
+            <video controls className="feed-media-video" src={mediaUrl} />
           ) : (
-            <img src={post.media_url} alt={post.title} className="feed-media-img" />
+            <img src={mediaUrl} alt={post.title ?? ""} className="feed-media-img" />
           )}
         </div>
       )}
