@@ -286,8 +286,10 @@ body {
 .feed-carousel {
   display: flex;
   flex-direction: column;
-  min-height: 50vh;
+  min-height: 100svh;
   gap: 0.5rem;
+  touch-action: none; /* native touch swipe, no pinch/scroll interference */
+  overscroll-behavior: none;
 }
 .feed-carousel-card {
   flex: 1 1 auto;

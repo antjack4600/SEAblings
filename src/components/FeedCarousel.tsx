@@ -18,6 +18,7 @@ export default function FeedCarousel({
   originalLabel: string;
 }) {
   const [index, setIndex] = useState(0);
+  const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
   const lastKeyRef = useRef<string | null>(null);
   const atLast = index >= posts.length - 1;
 
@@ -53,8 +54,27 @@ export default function FeedCarousel({
   const post = posts[index];
   const ariaLabel = `Story ${index + 1} of ${posts.length}: ${post.title ?? ""}`;
 
+  // Swipe: drag left on the carousel to go next, drag right to go prev.
+  // (Buttons and arrows below do the same for mouse/keyboard.)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.target instanceof HTMLElement && e.target.closest("button")) return;
+    setSwipeStartX(e.clientX);
+  };
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (swipeStartX === null) return;
+    const delta = e.clientX - swipeStartX;
+    setSwipeStartX(null);
+    if (Math.abs(delta) > 50) step(delta > 0 ? -1 : 1);
+  };
+
   return (
-    <div className="feed-carousel" data-feed-carousel aria-live="polite">
+    <div
+      className="feed-carousel"
+      data-feed-carousel
+      aria-live="polite"
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+    >
       <div className="feed-carousel-card">
         <PostCard post={post} locale={locale} originalLabel={originalLabel} />
       </div>
