@@ -1,4 +1,8 @@
 // src/app/layout.tsx — SEAblings Only root layout (metadata base for the site).
+// Renders the shared HTML shell for every route: AuthProvider (Firebase auth state),
+// GlobalNav, and the global stylesheet. All routes are public here; per-page auth gates
+// (notably /feed) live in the page components, not in this layout. Sets site-wide
+// metadata (canonical/OG/Twitter via metadataBase) and the mobile-keyboard viewport rule.
 import type { Metadata, Viewport } from "next";
 import { SITE_NAME, SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
@@ -48,6 +52,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // children is the active route's segment (page plus any nested layout), wrapped in the auth shell.
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">

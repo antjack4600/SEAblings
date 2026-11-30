@@ -1,3 +1,9 @@
+// src/components/LikeButton.tsx — client "Like" control backed by /api/friends.
+// Props: optional `targetUid`; when omitted the button renders but stays inert.
+// State: `isLiked` (current relationship), `busy` (in-flight click guard), and
+// `targetUid` (falls back to "" so a missing prop disables both fetch and click).
+// Non-obvious: GET reports `isFriend` for the initial label while POST returns
+// `isMutual` after the toggle, so the server — not local optimism — owns the state.
 "use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -9,6 +15,7 @@ export default function LikeButton({ targetUid: targetUidProp }: { targetUid?: s
   const { user } = useAuth();
   const [isLiked, setIsLiked] = useState(false);
   const [busy, setBusy] = useState(false);
+  // An empty target disables both the initial GET and the click (no self-like).
   const targetUid = targetUidProp || "";
 
   useEffect(() => {
@@ -31,6 +38,7 @@ export default function LikeButton({ targetUid: targetUidProp }: { targetUid?: s
         body: JSON.stringify({ likerUid: user.uid, likedUid: targetUid }),
       });
       const d = await res.json();
+      // The POST is a toggle; use the resulting mutual state from the server.
       setIsLiked(d.isMutual);
     } catch {
       // ignored

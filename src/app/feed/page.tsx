@@ -1,4 +1,9 @@
 // src/app/feed/page.tsx — sign-in gate and localized community news feed.
+// Signed-out users never reach the feed UI: they get a localized AuthForm sign-in gate.
+// Signed-in users see the composer, the role-gated AdminBar, the story rail and carousel.
+// Posts come from /api/feed?lang=... and reload when the user or language changes;
+// country is a client-side filter. Auth via useAuth()/useRole(), language via
+// useLanguageStore() + LANGUAGES locale for date/number formatting in the carousel.
 "use client";
 import { useEffect, useState } from "react";
 import { getAuth, signOut } from "firebase/auth";
@@ -24,7 +29,7 @@ export default function FeedPage() {
   const { role, isAdmin } = useRole();
   const { lang } = useLanguageStore();
   const m = t(lang);
-  const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
+  const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US"; // carousel date/number locale
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [country, setCountry] = useState<string | null>(null);
@@ -41,6 +46,7 @@ export default function FeedPage() {
   }
 
   useEffect(() => {
+    // Reload posts when auth or language changes; signed out, the gate below renders instead.
     if (!user) return;
     reloadFeed();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,9 +65,12 @@ export default function FeedPage() {
     } finally {
       setLoading(false);
     }
+    // Note: this cleanup is returned from an async function, so it never becomes an effect
+    // cleanup — cancellation is best-effort only. Left as-is (no logic changes made here).
     return () => controller.abort();
   }
 
+  // Auth gate: this early return replaces the whole feed with a localized sign-in form.
   if (!user) {
     return (
       <main className="min-h-full flex items-center justify-center px-4 py-12">
@@ -100,6 +109,7 @@ export default function FeedPage() {
                 <PostComposer onPosted={() => void reloadFeed()} />
               </div>
             ) : null}
+            {/* Admin controls are role-gated via useRole(), independent of being signed in. */}
             {isAdmin ? (
               <div id="admin-controls">
                 <AdminBar />

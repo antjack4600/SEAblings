@@ -1,3 +1,8 @@
+// src/app/about/layout.tsx — thin metadata-only layout wrapper for the About route.
+// It renders children unchanged: no shell, auth gate, or i18n logic of its own.
+// The shared shell (AuthProvider + GlobalNav) comes from the root layout, so this
+// route is public to everyone, signed in or not. Metadata/canonical/OG tags live here;
+// localized copy and any auth/feed wiring are handled by about/page.tsx.
 import { SITE_NAME } from "@/lib/siteUrl";
 import Footer from "@/components/Footer";
 
@@ -13,5 +18,6 @@ export const metadata = {
 };
 
 export default function AboutLayout({ children }: LayoutProps<"/about">) {
+  // No layout chrome: the root layout already supplies nav/auth, so pass the page through.
   return children;
 }

@@ -1,3 +1,14 @@
+/**
+ * db.ts — persistence layer for SEAblings Only (better-sqlite3).
+ * Responsibility: own the single lazy SQLite connection, create tables, run
+ * idempotent ALTER TABLE migrations, and seed initial coverage/posts/translations.
+ * Exported API: getDb(), seedDb(), getPosts(), getComments(), addComment(),
+ * addSuggestion(), addUser(), setProfileRole(), listProfilesForAdmin(),
+ * deleteAccountByUid(), deleteCommentById(), Profile, getProfile(), upsertProfile().
+ * Invariants: one cached connection at data/sea_blings.db; every DDL is guarded so
+ * repeated init is safe; seeds never overwrite authored translations; JSON columns
+ * (poll_options/poll_votes/translations) are parsed defensively.
+ */
 import Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
@@ -6,6 +17,8 @@ import { FEED_TRANSLATIONS } from "./feedTranslations";
 
 const DB_PATH = path.join(process.cwd(), "data", "sea_blings.db");
 
+// Module-level singleton: the connection is opened once on the first getDb()
+// call and reused for the process lifetime (better-sqlite3 is synchronous).
 let db: Database.Database | null = null;
 
 export function getDb(): Database.Database {
@@ -79,6 +92,9 @@ export function getDb(): Database.Database {
         weight REAL
       );
     `);
+    // All migrations below use the same idempotent pattern: inspect PRAGMA
+    // table_info, then CREATE/ALTER only when the table or column is absent, so
+    // an older on-disk DB is upgraded in place and re-running init never fails.
     // Migration: older databases lack the avatar column.
     const profileCols = db.prepare("PRAGMA table_info(profiles)").all() as Array<{ name: string }>;
     if (!profileCols.some((c) => c.name === "avatar")) {
@@ -164,6 +180,9 @@ export function seedDb(): void {
 export function getPosts(limit = 50): Post[] {
   const rows = getDb().prepare("SELECT * FROM posts ORDER BY created_at DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
   return rows.map((r) => {
+    // poll_votes is JSON text. Legacy array-shaped values are dropped, and
+    // malformed JSON falls back to undefined rather than throwing and breaking
+    // the whole feed read for one bad row.
     let poll_votes: Record<string, string[]> | undefined;
     if (r.poll_votes) {
       try {
@@ -229,6 +248,8 @@ export function listProfilesForAdmin(): Array<{ uid: string; email: string | nul
 
 export function deleteAccountByUid(uid: string): void {
   const d = getDb();
+  // Remove dependent rows before the parent identity rows to avoid leaving
+  // orphaned comments/profiles that reference a deleted user.
   d.prepare("DELETE FROM comments WHERE user_id = ?").run(uid);
   d.prepare("DELETE FROM profiles WHERE uid = ?").run(uid);
   d.prepare("DELETE FROM users WHERE uid = ?").run(uid);
@@ -259,6 +280,8 @@ export function getProfile(uid: string): Profile | null {
 }
 
 export function upsertProfile(uid: string, input: Partial<Profile>): void {
+  // COALESCE(excluded.x, x) keeps the stored value when the caller omits that
+  // field, so a partial profile update never blanks unrelated columns.
   getDb()
     .prepare(
       `INSERT INTO profiles (uid, username, name, country, language, gender, education, city, date_of_birth, bio, avatar, updated_at)

@@ -1,3 +1,9 @@
+// Friend ("like") relationship API backed directly by better-sqlite3, not @/lib/db.
+// GET /api/friends?uid1=..&uid2=.. reports whether uid1 liked uid2 -> { isFriend: boolean }.
+// POST stores a like from likerUid to likedUid and reports mutuality ({ ok, isMutual }) using
+// UNIQUE(liker_uid, liked_uid) to dedupe. A module-level connection is cached lazily, with an
+// in-memory DB fallback when the file is missing; uids are client-asserted with no auth, and
+// DB errors degrade to isFriend:false (GET) or 500 (POST).
 import { NextResponse } from "next/server";
 import Database from "better-sqlite3";
 import path from "path";
@@ -8,6 +14,7 @@ let _db: Database.Database | null = null;
 
 function getDb(): Database.Database {
   if (!_db) {
+    // In-memory fallback keeps the route up if the DB file has not been created yet.
     if (!fs.existsSync(DB_PATH)) { _db = new Database(":memory:"); return _db; }
     _db = new Database(DB_PATH);
     // Ensure tables exist (idempotent).

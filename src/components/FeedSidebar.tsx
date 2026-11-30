@@ -2,6 +2,11 @@
 // src/components/FeedSidebar.tsx — the feed's navigation sidebar.
 // Wide screens get an always-visible sidebar; narrow screens get the same
 // links behind a Menu button that opens a native modal <dialog> drawer.
+// Props: selected `country`, `onSelectCountry`, and `onSignOut`. State is the
+// drawer `open` flag plus dialog/close-button refs; useRole gates the admin link,
+// and labels/locales come from useLanguageStore, t(lang), and LANGUAGES.
+// Non-obvious: the same links render twice (static aside + modal dialog), with a
+// `prefix` keeping LanguageSwitcher IDs unique, and the dialog follows React state.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -35,6 +40,7 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
   }
   const regionName = (code: string) => displayNames?.of(code) ?? code;
 
+  // Keep the native <dialog> state in sync with React; Esc also fires onClose.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -50,6 +56,7 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
     setOpen(false);
   }
 
+  // `prefix` keeps the two LanguageSwitcher instances' label ids unique.
   function content(prefix: string) {
     const link = (href: string, label: string) => {
       const active = pathname === href;
@@ -107,6 +114,7 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
                   aria-label={regionName(region.region)}
                   aria-pressed={country === region.region}
                   onClick={() => {
+                    // Re-pressing the active flag clears the country filter.
                     onSelectCountry(country === region.region ? null : region.region);
                     closeDrawer();
                   }}
@@ -142,6 +150,7 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
         aria-label="Feed navigation"
         onClose={closeDrawer}
         onClick={(event) => {
+          // Backdrop click (not dialog content) closes the drawer.
           if (event.target === event.currentTarget) closeDrawer();
         }}
       >

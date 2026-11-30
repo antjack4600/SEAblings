@@ -1,4 +1,10 @@
 // src/i18n/store.ts — one shared language store for every SEAblings component.
+// Uses a module-level `current` value plus a listener Set with
+// useSyncExternalStore, so one change re-renders all consumers together.
+// Contract: useLanguageStore() -> { lang, setLanguage }; a code must be in
+// LANGUAGES, then it is written to localStorage (`sea_blings_lang`), mirrored to
+// <html lang>, and broadcast. Non-obvious: getServerSnapshot() is pinned to "en"
+// for deterministic SSR, with hydration from storage happening once in an effect.
 "use client";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { LANGUAGES } from "./config";
@@ -27,6 +33,7 @@ function applyLanguage(code: string) {
 }
 
 function setLanguage(code: string) {
+  // Unsupported/stale codes are ignored: no write, no <html> change, no notify.
   if (!isSupported(code)) return;
   window.localStorage.setItem(STORAGE_KEY, code);
   applyLanguage(code);
@@ -44,6 +51,7 @@ function getSnapshot() {
 }
 
 function getServerSnapshot() {
+  // SSR always renders English; storage is read only after hydration.
   return "en";
 }
 

@@ -1,3 +1,9 @@
+// Serves the localised community feed: GET /api/feed?lang=<code> returns up to 30 posts.
+// The requested language is validated against LANGUAGES (falling back to English), then
+// roundRobinFeed() in @/lib/equalCoverage applies equal country coverage and localizePost()
+// swaps title/summary for the best available translation (requested lang -> base -> en).
+// Authored FEED_TRANSLATIONS/LANGUAGE_BASE fallbacks cover rows not yet seeded with
+// translations. Output is a JSON array with translations stripped and originalLanguage set.
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { roundRobinFeed } from "@/lib/equalCoverage";
@@ -42,7 +48,9 @@ function localizePost(post: Post, lang: string) {
 
 export async function GET(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("lang") ?? "en";
+  // Only configured language codes are accepted; unknown values fall back to English.
   const lang = LANGUAGES.some((l) => l.code === requested) ? requested : "en";
+  // Equal-coverage round robin keeps any single country from dominating the 30 posts.
   const posts = roundRobinFeed(30).map((post) => localizePost(post, lang));
   return NextResponse.json(posts);
 }

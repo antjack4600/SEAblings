@@ -1,5 +1,9 @@
 // src/app/page.tsx — SEAblings Only landing page: a single-screen sign-in entry.
 // Everything a visitor needs to sign in is visible without scrolling.
+// Signed-out visitors get AuthForm (sign in / create account); signed-in visitors get
+// an "Open Feed" shortcut and sign-out instead (the only auth gate here is a UI swap).
+// Language comes from the i18n store via useLanguageStore()/t(), auth from useAuth().
+// The feed is linked at /feed, but the real sign-in gate is implemented in feed/page.tsx.
 "use client";
 import { useEffect, useState } from "react";
 import { getAuth, signOut } from "firebase/auth";
@@ -17,13 +21,14 @@ import Footer from "@/components/Footer";
 export default function LandingPage() {
   const { user } = useAuth();
   const { lang } = useLanguageStore();
-  const m = t(lang);
+  const m = t(lang); // translated message bundle for the active language
   const [visualHeight, setVisualHeight] = useState<number | null>(null);
 
   async function onSignOut() {
     try {
       await signOut(getAuth(getFirebaseApp()));
     } finally {
+      // Full reload clears every client-side cache/state tied to the previous user.
       window.location.reload();
     }
   }
@@ -106,6 +111,7 @@ export default function LandingPage() {
             Comments are open to members, and Anthony reviews each suggestion before a story
             goes live. The discussion continues across the region every day.
           </p>
+          {/* Auth-dependent swap: members get a feed shortcut, guests get the sign-in form. */}
           <div className="enter-stagger delay-3 mt-5">
             {user ? (
               <div className="text-center space-y-3">

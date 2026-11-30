@@ -1,3 +1,12 @@
+/*
+ * globals.css — global styles for SEAblings Only.
+ * Responsibility: import Tailwind, define light/dark design tokens, and style the
+ * landing page, feed cards/carousel/sidebar, focus rings and motion.
+ * Structure: :root tokens (dark default) + html.light override, @theme inline
+ * bridges tokens into Tailwind utilities, then component sections and a11y rules.
+ * Invariants: all colors reference CSS custom properties; keyboard focus uses the
+ * gold token; decorative animations are disabled under reduced motion.
+ */
 @import "tailwindcss";
 
 :root {
@@ -10,6 +19,8 @@
   color-scheme: dark;
 }
 
+/* Light theme is opt-in via a class on <html>; tokens are overridden in place so
+   every component keeps referencing the same variable names. */
 html.light {
   --background: #ffffff;
   --foreground: #171717;
@@ -18,6 +29,8 @@ html.light {
   color-scheme: light;
 }
 
+/* Bridge the CSS custom properties into Tailwind's color/font utilities, so
+   e.g. bg-card / text-foreground follow the active light or dark theme. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -489,6 +502,8 @@ button:focus-visible,
   font-weight: 600;
   text-decoration: none;
 }
+/* color-mix derives translucent gold tints from the token, so hover/active
+   states stay in sync if --gold is rethemed. */
 .feed-sidebar-link:hover { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .feed-sidebar-link.is-active { color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .feed-sidebar-link:focus-visible,

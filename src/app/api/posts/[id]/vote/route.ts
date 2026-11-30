@@ -1,3 +1,10 @@
+// Poll voting endpoint: POST /api/posts/[id]/vote with JSON { uid, optionIndex }.
+// Only posts of kind "poll" may be voted on; poll_options is a JSON string array and
+// poll_votes is a JSON object mapping option index -> array of voter uids. Voting is a toggle:
+// a uid's earlier votes across all options are removed, then re-added only if it was not
+// already in the selected option (so voting again unvotes). Inputs are validated (integer
+// optionIndex in range, required uid); output is { ok, votes } or 400/401/404/500. The uid
+// is client-asserted, not Firebase-verified.
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 
@@ -29,6 +36,7 @@ export async function POST(
     }
     if (optionIndex >= pollOptions.length) return NextResponse.json({ error: "Invalid option" }, { status: 400 });
 
+    // poll_votes is stored as JSON text; malformed data is treated as no votes.
     let votes: Record<string, string[]> = {};
     try {
       const raw = row.poll_votes ? JSON.parse(String(row.poll_votes)) : {};

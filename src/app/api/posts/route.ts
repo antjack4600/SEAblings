@@ -1,3 +1,9 @@
+// Post creation endpoint: POST /api/posts accepts JSON for text, video, or poll posts.
+// Requires a client-asserted uid and a country_code drawn from UNIQUE_COUNTRIES so the post
+// is eligible for the equal-coverage feed; other fields are trimmed and length-capped.
+// Polls need at least 2 non-empty options, serialised into poll_options as JSON. Inserts via
+// @/lib/db with a "[]" poll_votes seed and returns { ok, post }. Any client-asserted user may
+// post — there is no Firebase token verification here — and errors are caught as 500.
 import { NextResponse } from "next/server";
 import { getDb, getProfile } from "@/lib/db";
 import { UNIQUE_COUNTRIES } from "@/lib/equalCoverage";
@@ -18,6 +24,7 @@ export async function POST(req: Request) {
     void email;
 
 
+    // Unknown or missing kinds collapse to plain text rather than being rejected.
     const kind = input.kind === "video" ? "video" : input.kind === "poll" ? "poll" : "text";
     const title = typeof input.title === "string" && input.title.trim() ? input.title.trim().slice(0, 200) : null;
     const body = typeof input.body === "string" && input.body.trim() ? input.body.trim().slice(0, 5000) : null;

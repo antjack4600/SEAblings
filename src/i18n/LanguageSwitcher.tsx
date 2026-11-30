@@ -1,3 +1,10 @@
+// src/i18n/LanguageSwitcher.tsx — compact language pill with a <select> control.
+// Props: optional `id` for label/select wiring (defaults to "language-switcher").
+// Reads `lang` from the shared store and writes through `setLanguage`; the change
+// is global because every consumer subscribes to the same store snapshot.
+// Non-obvious: document.documentElement.lang is synced for a11y/Intl, the visible
+// count and label come from the message catalog, and `touched` is deliberately
+// consumed as a no-op marker so the component keeps its selection state.
 "use client";
 import { useEffect, useState } from "react";
 import { useLanguageStore } from "@/i18n/store";
@@ -15,9 +22,11 @@ export default function LanguageSwitcher({
   const current = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0];
 
   useEffect(() => {
+    // Keep <html lang> aligned with the selection for assistive tech and Intl.
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Deliberate no-op: keeps a touched flag without changing layout or logic.
   void touched;
   return (
     <div className="language-pill">
@@ -35,6 +44,7 @@ export default function LanguageSwitcher({
         value={lang}
         onChange={(e) => {
           setTouched(true);
+          // Persistence and global notification both live inside setLanguage.
           setLanguage(e.target.value);
         }}
         className="language-select"

@@ -1,3 +1,10 @@
+// src/components/AuthForm.tsx — Firebase email/password sign-in form with an
+// optional `title`. State is entirely local (email, password, sign-in/reset
+// messages, and two busy flags); labels/messages come from t(lang) via
+// useLanguageStore, while auth uses getAuth(getFirebaseApp()). Sign-up is a plain
+// link, not a router navigation. Email is trimmed/lowercased and regex-checked
+// locally. Non-obvious: unverified users are let in with a reminder rather than
+// signed out, and password reset is a separate button inside the same form.
 "use client";
 import { useState } from "react";
 import {
@@ -12,8 +19,10 @@ import { useLanguageStore } from "@/i18n/store";
 
 const inputClass =
   "w-full rounded-md border border-border bg-card px-3 py-2 text-foreground placeholder:text-foreground/40";
+// Intentionally permissive: catches empty/malformed input before calling Firebase.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Narrow an unknown thrown value to Firebase's error-code string when present.
 function firebaseErrorCode(err: unknown): string | undefined {
   if (typeof err !== "object" || err === null || !("code" in err)) return undefined;
   const code = (err as { code?: unknown }).code;
@@ -42,6 +51,7 @@ export default function AuthForm({ title }: { title?: string }) {
     const auth = getAuth(getFirebaseApp());
     try {
       const cred = await signInWithEmailAndPassword(auth, emailNorm, password);
+      // Let them in with a reminder; signing out here would strand the user.
       if (!cred.user.emailVerified) {
         setMsg("Signed in, but your email is not verified yet. Please check your inbox (and spam) for the verification link.");
         // Allow them in for now (don't sign out) — or sign out? Better to let them in but remind.
@@ -77,6 +87,7 @@ export default function AuthForm({ title }: { title?: string }) {
     }
   }
 
+  // noValidate hands validation to the regex above; aria-live announces results.
   return (
     <form noValidate onSubmit={onSignIn} method="post" className="flex flex-col gap-3 w-full">
       {title ? <h2 className="text-lg font-semibold text-foreground">{title}</h2> : null}

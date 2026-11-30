@@ -1,3 +1,8 @@
+// src/app/suggestions/layout.tsx — thin metadata-only layout wrapper for the Suggestions route.
+// It renders children unchanged: no shell, auth gate, or i18n logic of its own.
+// The shared shell (AuthProvider + GlobalNav) comes from the root layout, so suggestions
+// are open to everyone, signed in or not. Metadata/canonical/OG tags live here; the form
+// and its i18n switcher are handled by suggestions/page.tsx.
 import { SITE_NAME } from "@/lib/siteUrl";
 
 export const metadata = {
@@ -11,5 +16,6 @@ export const metadata = {
 };
 
 export default function SuggestionsLayout({ children }: LayoutProps<"/suggestions">) {
+  // No layout chrome: the root layout already supplies nav/auth, so pass the page through.
   return children;
 }

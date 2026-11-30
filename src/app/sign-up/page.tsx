@@ -1,3 +1,8 @@
+// src/app/sign-up/page.tsx — account creation for new members (public, no auth gate).
+// Creates a Firebase account, sends a verification email, writes an initial profile via
+// /api/profile, then signs the user out so they must verify before signing in at "/".
+// Country/language choices seed the preferences the feed later uses; unlike most routes,
+// the form strings here are English-only (no i18n store).
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -75,6 +80,7 @@ export default function SignUpPage() {
         return;
       }
       const auth = getAuth(getFirebaseApp());
+      // Firebase owns the credential; the verification email is sent immediately after.
       const cred = await createUserWithEmailAndPassword(auth, emailNorm, password);
       try {
         await sendEmailVerification(cred.user);
@@ -93,6 +99,7 @@ export default function SignUpPage() {
           language,
         }),
       }).catch(() => {});
+      // Force a fresh sign-in so the verification link is followed before using the feed.
       await signOut(auth);
       setMsg("Account created! Check your email (and spam) for a verification link, then sign in.");
     } catch (err: unknown) {

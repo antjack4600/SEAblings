@@ -1,3 +1,10 @@
+// src/components/PostCard.tsx — renders one feed post as text, video or poll.
+// Props: `post` (Post), `locale` (for relative timestamps), `originalLabel`
+// (localized "Original" prefix). Auth comes from useAuth; the only local state is
+// the poll vote map seeded from post.poll_votes. Non-obvious decisions: recognized
+// YouTube/Vimeo URLs become iframes (other URLs stay native <video>/<img>), and
+// votes are Record<optionIndex, uid[]> with a single-choice-per-user toggle whose
+// result is taken wholesale from the API response rather than merged locally.
 import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -44,6 +51,7 @@ function timeAgo(iso: string, locale: string): string {
   return rtf.format(Math.floor(-hours / 24), "day");
 }
 
+// Detect both youtu.be short links and youtube.com watch URLs (?v=...).
 function getYouTubeId(url: string): string | null {
   try {
     const u = new URL(url);
@@ -59,6 +67,7 @@ function getYouTubeId(url: string): string | null {
   return null;
 }
 
+// Vimeo IDs are the first non-empty path segment (e.g. /video/12345).
 function getVimeoId(url: string): string | null {
   try {
     const u = new URL(url);
@@ -82,10 +91,15 @@ export default function PostCard({
   originalLabel: string;
 }) {
   const { user } = useAuth();
+  // Seed only from a well-formed object; legacy/array vote data starts empty
+  // rather than crashing the option counts below.
   const [pollVotes, setPollVotes] = useState<Record<string, string[]>>(post.poll_votes && typeof post.poll_votes === "object" && !Array.isArray(post.poll_votes) ? post.poll_votes : {});
   const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
   const mediaUrl: string | undefined = post.media_url ?? undefined;
 
+  // Voting is an API toggle with one choice per user: clicking a different option
+  // moves the uid, clicking the same one removes it. The server is authoritative —
+  // a successful response replaces the whole local map instead of patching it.
   const castVote = async (optionIndex: number) => {
     if (!user) return;
     try {
@@ -101,6 +115,8 @@ export default function PostCard({
     }
   };
 
+  // Counts come from the uid arrays; the user's current choice is the option key
+  // whose array contains their uid (undefined means they have not voted).
   const totalVotes = Object.values(pollVotes).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
   const myVoteIndex = user ? Object.entries(pollVotes).find(([, arr]) => Array.isArray(arr) && arr.includes(user.uid))?.[0] : undefined;
 
@@ -109,6 +125,8 @@ export default function PostCard({
       {mediaUrl && (
         <div className="feed-media">
           {post.kind === "video" ? (
+            // URL → embed detection: known hosts become privacy-friendly iframes;
+            // anything unrecognized falls back to a native <video> element.
             (() => {
               const ytId = getYouTubeId(mediaUrl);
               if (ytId) {

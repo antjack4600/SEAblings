@@ -1,3 +1,8 @@
+// Next.js sitemap metadata route: serves /sitemap.xml listing the app's static pages.
+// Builds each URL from the request Host header (localhost:3101 fallback) so sitemap coverage
+// lines up with the crawling origin. Every entry uses lastModified = now and daily change
+// frequency; priorities rank the landing and feed pages highest. Output is a
+// MetadataRoute.Sitemap array. No DB/auth is involved: the page list is hard-coded here.
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 
@@ -5,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Serve URLs on the origin that is crawling us (localhost:3100 in prod) so
   // sitemap-coverage matches.
   const host = (await headers()).get("host") ?? "localhost:3101";
+  // All entries share this origin so sitemap coverage matches the crawling host.
   const base = `http://${host}`;
   const pages = [
     { page: "/", priority: 1 },

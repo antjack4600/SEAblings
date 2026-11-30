@@ -2,6 +2,9 @@
 // src/components/FeedCarousel.tsx — TikTok-style story carousel: one story at a
 // time, full-width; user advances with arrows (or buttons). Language flips the
 // whole screen because posts refetch and the index resets on posts change.
+// Props: filtered `posts`, a formatting `locale`, active `lang`, and `originalLabel`.
+// Only `index` plus two refs (swipe start, reset key) are stateful; i18n arrives as
+// a prop, and auth is not used here — the parent owns feed fetching and filtering.
 import { useCallback, useEffect, useRef, useState } from "react";
 import PostCard from "@/components/PostCard";
 import type { Post } from "@/lib/types";
@@ -36,6 +39,7 @@ export default function FeedCarousel({
   const step = useCallback((delta: number) => {
     setIndex((i) => {
       const next = i + delta;
+      // Clamp keeps the index in range even if posts shrink after a refilter.
       return Math.min(Math.max(next, 0), Math.max(posts.length - 1, 0));
     });
   }, [posts.length]);
@@ -52,6 +56,7 @@ export default function FeedCarousel({
 
   if (posts.length === 0) return null;
   const post = posts[index];
+  // Screen-reader summary for the dot group, built from the active post's title.
   const ariaLabel = `Story ${index + 1} of ${posts.length}: ${post.title ?? ""}`;
 
   // Swipe: drag left on the carousel to go next, drag right to go prev.
@@ -68,6 +73,7 @@ export default function FeedCarousel({
     if (Math.abs(delta) > 50) step(delta > 0 ? -1 : 1);
   };
 
+  // aria-live on the root announces each newly shown story to screen readers.
   return (
     <div
       className="feed-carousel"

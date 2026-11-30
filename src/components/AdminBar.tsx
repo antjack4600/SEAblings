@@ -1,3 +1,9 @@
+// src/components/AdminBar.tsx — admin-only panel for granting creator role,
+// deleting an account, and erasing a comment by ID. No props; local state holds
+// the two target IDs, the last result message, and a shared busy flag. Signed-in
+// user data comes from useAuth (uid/email are sent as caller identity on each
+// request), but the server re-authorizes every action. The panel is hidden when
+// there is no user, and destructive deletion requires a confirm() dialog.
 "use client";
 import { useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -9,6 +15,7 @@ export default function AdminBar() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Client-side gate only — every endpoint re-checks the caller's admin role.
   if (!user) return null;
 
   const grantCreator = async () => {
@@ -34,6 +41,7 @@ export default function AdminBar() {
 
   const deleteAccount = async () => {
     if (!targetUid.trim()) return;
+    // Deletion also removes the user's data, so require explicit confirmation.
     if (!confirm(`Delete account ${targetUid.trim()} and their data? This cannot be undone.`)) return;
     setBusy(true);
     setMsg(null);
@@ -70,6 +78,7 @@ export default function AdminBar() {
     }
   };
 
+  // The result message uses role="status" so it is announced politely.
   return (
     <section className="feed-card" style={{ padding: "1.5rem", border: "1px solid var(--gold-dim)" }} aria-label="Admin controls">
       <h3 style={{ marginTop: 0, marginBottom: "0.75rem", fontFamily: "var(--font-latin-heading), sans-serif", color: "var(--gold-bright)" }}>Admin controls</h3>

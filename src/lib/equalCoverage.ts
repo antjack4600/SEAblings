@@ -1,3 +1,12 @@
+/**
+ * equalCoverage.ts — fair feed interleaving across ASEAN countries.
+ * Responsibility: derive the covered ASEAN countries from LANGUAGES and build a
+ * round-robin feed so no single country dominates the first page of posts.
+ * Exported API: UNIQUE_COUNTRIES, roundRobinFeed(limit?).
+ * Invariants: one post per country per pass; posts whose country_code is outside
+ * UNIQUE_COUNTRIES are preserved and prepended (newest first), never dropped;
+ * the final list is capped at `limit`.
+ */
 import type { Post } from "./types";
 import { getDb } from "./db";
 import { LANGUAGES } from "./languages";
@@ -32,6 +41,9 @@ export function roundRobinFeed(limit = 30): Post[] {
     byCountry.set(p.country_code, list);
   }
   const result: Post[] = [];
+  // Outer loop takes one post per country until the limit is reached. `before`
+  // guards termination: a pass that adds nothing means all buckets are empty,
+  // so break instead of spinning forever.
   for (;;) {
     const before = result.length;
     for (const c of UNIQUE_COUNTRIES) {

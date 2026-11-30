@@ -1,4 +1,9 @@
 // src/i18n/config.ts — language configuration for SEAblings
+// Defines Language (code, endonym `name`, dropdown `label`, Intl `locale`, flag)
+// and LANGUAGES: 17 ASEAN/community languages, kept under the 20-language limit.
+// `code` is the stable i18n/storage key while `locale` is only for Intl dates and
+// numbers; `name` and `label` differ so the picker can show region hints such as
+// "Bahasa Melayu (Brunei)". DEFAULT_LANGUAGE is the first entry (English).
 export interface Language {
   code: string;       // i18n key (en, id, ms, ...)
   name: string;       // endonym (English names)
@@ -30,4 +35,5 @@ export const LANGUAGES: Language[] = [
   { code: "ceb", name: "Cebuano", label: "Cebuano (Philippines)", locale: "ceb-PH", flag: "🇵🇭" },
 ];
 
+// The first entry must stay English: it is the SSR and store initial fallback.
 export const DEFAULT_LANGUAGE: Language = LANGUAGES[0]; // English default

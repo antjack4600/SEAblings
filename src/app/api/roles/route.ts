@@ -1,3 +1,8 @@
+// Admin role-management endpoint: POST /api/roles sets a target user's role to creator|user.
+// Inputs: JSON { callerUid, callerEmail, targetUid, role } — caller identity is client-asserted,
+// and admin rights are decided by isAdmin() from the stored role plus an email allowlist.
+// Only the two mutable community roles are accepted; granting admin here is rejected. Writes
+// go through setProfileRole in @/lib/db; output is { ok: true } or 400/403/500.
 import { NextResponse } from "next/server";
 import { getProfile, setProfileRole } from "@/lib/db";
 import { isAdmin } from "@/lib/roles";
@@ -9,6 +14,7 @@ export async function POST(req: Request) {
     const callerUid = typeof input.callerUid === "string" && input.callerUid.trim() ? input.callerUid.trim() : null;
     const callerEmail = typeof input.callerEmail === "string" ? input.callerEmail : null;
     const targetUid = typeof input.targetUid === "string" && input.targetUid.trim() ? input.targetUid.trim() : null;
+    // Only these two community roles are assignable; "admin" cannot be granted here.
     const newRole = input.role === "creator" || input.role === "user" ? input.role : null;
 
     if (!callerUid || !targetUid || !newRole) {

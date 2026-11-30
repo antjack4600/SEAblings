@@ -1,4 +1,7 @@
 // src/app/contact/page.tsx — Contact SEAblings Only.
+// Public to everyone, signed in or not. The heading and JSON-LD name follow the
+// active language from useLanguageStore()/t(); the email and security.txt links are
+// static. No auth or feed dependency; the shared Footer closes the page.
 "use client";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
@@ -10,6 +13,7 @@ export default function ContactPage() {
   const m = t(lang);
   return (
     <main className="min-h-full px-4 py-12">
+      {/* JSON-LD ContactPage structured data; the name is localized, URL absolute via SITE_URL. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

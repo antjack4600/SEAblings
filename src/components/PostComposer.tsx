@@ -1,3 +1,9 @@
+// src/components/PostComposer.tsx — client form for creating text/video/poll posts.
+// Props: `onPosted` callback fired only after a successful POST. State: kind,
+// country, title, body, mediaUrl, pollText, busy and err. Non-obvious: country
+// options come from the language→country map that drives the feed filter so a new
+// post cannot be hidden; the default is the first ASEAN country; poll options are
+// split on newlines/commas; and anonymous users get null (sign-in is the only gate).
 "use client";
 import { useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -21,6 +27,7 @@ export default function PostComposer({ onPosted }: Props) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
+  // Anonymous visitors cannot post: hide the form rather than show disabled fields.
   if (!user) return null;
 
   const submit = async (e: React.FormEvent) => {
@@ -28,6 +35,7 @@ export default function PostComposer({ onPosted }: Props) {
     setErr(null);
     setBusy(true);
     try {
+      // Poll answers may be newline- or comma-separated; drop blank entries.
       const pollOptions = kind === "poll"
         ? pollText.split(/\n|,/).map((s) => s.trim()).filter(Boolean)
         : undefined;
@@ -40,6 +48,7 @@ export default function PostComposer({ onPosted }: Props) {
           kind,
           title: title || undefined,
           body: body || undefined,
+          // Only video posts carry media_url; text and poll posts send undefined.
           media_url: kind === "video" ? mediaUrl || undefined : undefined,
           poll_options: pollOptions,
           language_code: "en",

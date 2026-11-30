@@ -4,6 +4,8 @@
 // profile-picture upload (JPEG or PNG, stored on the Firebase account via updateProfile).
 // Like/friend system: users can like other profiles; mutual likes become friends.
 // A section below the form shows profiles the current user has liked.
+// Signed-in members can edit; signed-out visitors get a sign-in prompt. Auth/avatar
+// come from useAuth(), copy from the i18n store, data from /api/profile; save returns to /feed.
 "use client";
 import { useEffect, useState } from "react";
 import { LANGUAGES } from "@/lib/languages";
@@ -66,6 +68,7 @@ export default function ProfilePage() {
   const [avatarError, setAvatarError] = useState("");
 
   useEffect(() => {
+    // Hydrate the form from /api/profile once the Firebase user is known; no redirect gate here.
     if (!user) return;
     setAvatarPreview(user.photoURL ?? null);
     fetch(`/api/profile?uid=${encodeURIComponent(user.uid)}`)
@@ -88,6 +91,7 @@ export default function ProfilePage() {
   }, [user]);
 
   async function onAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    // Client-side JPEG/PNG + decode check before previewing; upload happens on form submit.
     const file = e.target.files?.[0];
     e.target.value = "";
     setAvatarError("");
@@ -116,6 +120,7 @@ export default function ProfilePage() {
   }
 
   async function onSubmit(e: React.FormEvent) {
+    // Validate, POST to /api/profile, then navigate back to the feed on success.
     e.preventDefault();
     if (!user) return;
     if (!isValidUsername(username)) {
@@ -242,6 +247,7 @@ export default function ProfilePage() {
             {msg && <p className="text-sm text-gold">{msg}</p>}
           </form>
         ) : (
+          /* Signed-out state: no form, just a link to /sign-in (the legacy redirect stub). */
           <div className="mt-6 space-y-3 text-sm text-foreground/70">
             <p>
               Sign in

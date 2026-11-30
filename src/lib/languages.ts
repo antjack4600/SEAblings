@@ -1,3 +1,11 @@
+/**
+ * languages.ts — canonical language options for the feed and language picker.
+ * Responsibility: list selectable languages and map each to one ASEAN country,
+ * which is the unit used for equal coverage across the 11 ASEAN members.
+ * Exported API: LanguageOption (interface), LANGUAGES.
+ * Invariants: language codes are unique; `country` drives the coverage buckets in
+ * equalCoverage.ts and the language_coverage seed rows in db.ts.
+ */
 // Language options for SEAblings Word.
 // v1 (§6.4): verified basics — ASEAN official languages + the languages Anthony named
 // (Rakhine/Arakan, East Timor's top 2 official — verified: Tetum + Portuguese,
@@ -11,6 +19,8 @@ export interface LanguageOption {
   country: string;
 }
 
+// Several codes intentionally map to the same country (en/tl/ilo/ceb ->
+// philippines, tet/pt -> east-timor); coverage is counted per country, not code.
 export const LANGUAGES: LanguageOption[] = [
   { code: "id", name: "Bahasa Indonesia", country: "indonesia" },
   { code: "ms", name: "Bahasa Melayu (Malay)", country: "malaysia" },

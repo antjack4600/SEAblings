@@ -1,3 +1,11 @@
+/**
+ * types.ts — shared domain types for SEAblings Only.
+ * Responsibility: define the wire/database shapes for posts, users, comments,
+ * suggestions and roles used across server and client code.
+ * Exported API: PostTranslation, Post, User, Role, ROLE_BY_RANK, Comment, Suggestion.
+ * Invariants: poll data and authored translations are JSON in the DB but parsed into
+ * arrays/records on Post; ROLE_BY_RANK gives roles a comparable ordering.
+ */
 // Shared types for SEAblings Word (southeastasiaanthony — ASEAN News Feed App)
 export interface PostTranslation {
   title: string;
@@ -30,6 +38,8 @@ export interface User {
 }
 
 export type Role = "admin" | "creator" | "user";
+// Numeric rank lets callers compare roles (admin > creator > user) with a simple
+// >= check instead of scattered role-specific conditionals.
 export const ROLE_BY_RANK: Record<Role, number> = { admin: 2, creator: 1, user: 0 };
 
 export interface Comment {

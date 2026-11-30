@@ -1,3 +1,9 @@
+// src/components/Comments.tsx — comment list and add-comment form for one post
+// (`postId`). Local state caches comments, draft text, and a status message; the
+// `user` from useAuth gates the form, and prompts are localized via useLanguageStore
+// + t(lang). GET /api/comments reloads whenever postId changes; POST goes to the
+// same endpoint. Non-obvious: a failed load is swallowed (empty list), and a
+// successful POST is applied optimistically by prepending the returned comment.
 "use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -13,12 +19,14 @@ export default function Comments({ postId }: { postId: number }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
 
+  // Reload the thread when postId changes (e.g. the carousel advances).
   useEffect(() => {
     fetch(`/api/comments?postId=${postId}`)
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d)) setComments(d);
       })
+      // Network failure is non-fatal: the thread simply stays empty.
       .catch(() => {});
   }, [postId]);
 
@@ -37,6 +45,7 @@ export default function Comments({ postId }: { postId: number }) {
       const data = await res.json().catch(() => null);
       if (res.ok) {
         setText("");
+        // Optimistic prepend avoids a second round-trip after a successful POST.
         setComments((c) => [data, ...c]);
         setMsg("");
       } else {
@@ -47,6 +56,7 @@ export default function Comments({ postId }: { postId: number }) {
     }
   }
 
+  // Anonymous visitors see a localized sign-in prompt instead of the form.
   return (
     <div className="mt-3 space-y-2">
       {comments.length > 0 && (

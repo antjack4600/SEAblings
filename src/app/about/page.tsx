@@ -1,4 +1,7 @@
 // src/app/about/page.tsx — About SEAblings Only.
+// Public to everyone — no auth gate; the page reads the active language from
+// useLanguageStore() and localizes the heading plus the JSON-LD name. Links out to
+// /contact, /profile, /settings and /feed; the shared Footer closes the page.
 "use client";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
@@ -10,6 +13,7 @@ export default function AboutPage() {
   const m = t(lang);
   return (
     <main className="min-h-full px-4 py-12">
+      {/* JSON-LD AboutPage structured data; the name is localized, URL absolute via SITE_URL. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

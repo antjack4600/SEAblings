@@ -1,5 +1,10 @@
 // src/components/AseanFlags.tsx — the 11 ASEAN member-state flags.
 // Flags are decorative; one authored localized sentence is the accessible summary.
+// Exports the 11-member ASEAN list and `stripFlags`, reused by the stories rail and
+// sidebar country filter. `lang` comes from useLanguageStore; Intl.DisplayNames
+// supplies localized region tooltips with a raw-code fallback on failure.
+// Non-obvious: the flag row and SVG silhouette are aria-hidden, so screen readers
+// get only the localized summary, not eleven unlabeled emoji.
 "use client";
 import { useLanguageStore } from "@/i18n/store";
 import { LANGUAGES } from "@/i18n/config";

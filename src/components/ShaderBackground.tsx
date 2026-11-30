@@ -1,6 +1,9 @@
 // src/components/ShaderBackground.tsx — vivid aurora WebGL background for the landing page.
 // Falls back to a CSS gradient when WebGL is unavailable; draws one static frame
 // when the visitor prefers reduced motion.
+// Non-obvious: the wrapper owns the CSS fallback, so any setup failure simply
+// leaves it visible. DPR is capped at 2 to bound fill cost, and one sync handler
+// re-syncs the RAF loop on resize or reduced-motion changes without rebuilding GL.
 "use client";
 import { useEffect, useRef } from "react";
 
@@ -65,6 +68,7 @@ void main() {
 }
 `;
 
+// Returns null on compile failure; callers bail out and keep the CSS fallback.
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -118,6 +122,7 @@ export default function ShaderBackground() {
     const start = performance.now();
 
     const render = (seconds: number) => {
+      // Cap DPR at 2 so 3x/4x screens don't quadruple the shader fill cost.
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const height = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -136,6 +141,7 @@ export default function ShaderBackground() {
       raf = requestAnimationFrame(loop);
     };
 
+    // One handler covers mount, resize and reduced-motion changes; no GL rebuild.
     const sync = () => {
       cancelAnimationFrame(raf);
       if (reduce.matches) {
@@ -149,6 +155,7 @@ export default function ShaderBackground() {
     reduce.addEventListener("change", sync);
     window.addEventListener("resize", sync);
 
+    // Release the GL context on unmount so repeated mounts don't leak contexts.
     return () => {
       cancelAnimationFrame(raf);
       reduce.removeEventListener("change", sync);

@@ -1,3 +1,9 @@
+// Next.js configuration for SEAblings Only.
+// Enables cacheComponents and partialPrefetching, wires Tailwind v4 into Turbopack, and sets
+// global security headers. X-Frame-Options and CSP frame-ancestors block embedding of the app,
+// while frame-src explicitly permits YouTube and Vimeo so user-posted video embeds render.
+// connect-src is limited to self plus Google identity endpoints for Firebase email auth.
+// No runtime inputs/outputs beyond the exported NextConfig object; changes affect every route.
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -6,6 +12,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   headers: async () => [
     {
+      // Wildcard source applies these headers to every route in the app.
       source: "/(.*)",
       headers: [
         { key: "X-Frame-Options", value: "DENY" },

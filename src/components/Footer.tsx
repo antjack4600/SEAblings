@@ -1,5 +1,7 @@
 // src/components/Footer.tsx — footer with internal links: every page links onward
 // (dead-end pages, orphan pages and links/internal-links all want outgoing links).
+// No props or state; labels come from t(lang) via useLanguageStore. The nav has an
+// accessible name, and its links wrap on narrow screens.
 "use client";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
@@ -8,6 +10,7 @@ export default function Footer() {
   const { lang } = useLanguageStore();
   const m = t(lang);
   const linkClass = "underline hover:text-foreground";
+  // flex-wrap keeps all nine links readable on narrow screens.
   return (
     <footer className="mt-10 border-t border-border pt-4 pb-2">
       <nav aria-label="Site links" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-foreground/60">

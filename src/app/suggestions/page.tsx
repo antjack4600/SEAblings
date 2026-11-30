@@ -1,3 +1,7 @@
+// src/app/suggestions/page.tsx — public suggestion form; no sign-in required.
+// Submits a topic/video/poll idea plus country to /api/suggestions for Anthony to review
+// before anything reaches the feed. LanguageSwitcher provides the i18n UI, though the
+// form strings themselves are English-only. A hidden honeypot field blocks naive bots.
 "use client";
 import { useState } from "react";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
@@ -31,6 +35,7 @@ export default function SuggestionsPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Honeypot: real users never fill this hidden field; bots that do are silently dropped.
     const hp = e.currentTarget.querySelector<HTMLInputElement>("#suggestions-hp")?.value ?? "";
     if (hp.trim() !== "") return;
     if (!country) {
@@ -39,6 +44,7 @@ export default function SuggestionsPage() {
     }
     setBusy(true);
     try {
+      // Country is required; the API stores the idea for later editorial review.
       const res = await fetch("/api/suggestions", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -79,6 +85,7 @@ export default function SuggestionsPage() {
           Anthony reviews suggestions before anything appears in the feed. Include a link if you have one.
         </p>
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
+          {/* Visually and ARIA-hidden decoy input; see the honeypot check in onSubmit. */}
           <div className="suggestions-hp hidden" hidden aria-hidden="true">
             <input
               id="suggestions-hp"

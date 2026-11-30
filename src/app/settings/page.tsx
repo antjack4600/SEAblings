@@ -1,4 +1,8 @@
 // src/app/settings/page.tsx — Settings: dark mode, language, change password, delete account.
+// Account controls are for signed-in members: the password/delete block is gated on useAuth().
+// Language comes from the i18n store (LanguageSwitcher + t()), appearance from useMode().
+// Password, sign-out and deletion call Firebase auth directly; deletion redirects to the
+// legacy /sign-in stub, sign-out returns to "/". No feed dependency here.
 "use client";
 import { useState } from "react";
 import { deleteUser, getAuth, signOut, updatePassword } from "firebase/auth";
@@ -31,6 +35,7 @@ export default function SettingsPage() {
   const [delBusy, setDelBusy] = useState(false);
 
   async function changePassword() {
+    // Firebase updatePassword on the current user; re-authentication is not enforced here.
     setPwMsg("");
     if (np.length < 6) {
       setPwMsg(m.passwordTooShortMsg);
@@ -56,6 +61,7 @@ export default function SettingsPage() {
   }
 
   async function signOutAccount() {
+    // Full page replace to "/" clears cached client state tied to the previous user.
     try {
       await signOut(getAuth(getFirebaseApp()));
     } finally {
@@ -64,6 +70,7 @@ export default function SettingsPage() {
   }
 
   async function deleteAccount() {
+    // Irreversible: confirm() first, then deleteUser() and redirect to /sign-in.
     if (!window.confirm(m.deleteAccountConfirmMsg)) return;
     setDelBusy(true);
     try {
@@ -93,6 +100,7 @@ export default function SettingsPage() {
         <p className="mt-6 text-sm text-foreground/70">
           {m.darkModeLabel}: <span className="text-foreground">Dark (always on)</span>
         </p>
+        {/* Guest view: display/language only; password and deletion require sign-in. */}
         {user && (
           <div className="space-y-4">
             <p className="mt-6 text-sm leading-relaxed text-foreground/60">

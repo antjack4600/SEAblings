@@ -1,3 +1,10 @@
+// src/components/GlobalNav.tsx — site-wide top bar plus a mobile-only bottom nav.
+// No props; the `user` from useAuth switches between Log out and Sign in. Firebase
+// signOut is followed by a full-page redirect to "/" so auth-derived UI rebuilds
+// cleanly. Labels are hardcoded (no i18n here) and links use next/link.
+// Non-obvious: desktop links are hidden below sm and replaced by a fixed bottom
+// nav, with a spacer so page content is not covered; glyphs are aria-hidden and
+// the nav landmarks carry accessible names.
 "use client";
 import Link from "next/link";
 import { getAuth, signOut } from "firebase/auth";
@@ -13,9 +20,11 @@ export default function GlobalNav() {
     } catch {
       /* ignore */
     }
+    // Full reload (not router.push) guarantees auth-derived UI is rebuilt cleanly.
     window.location.href = "/";
   }
 
+  // Desktop links use hidden sm:flex; below sm the fixed bottom nav takes over.
   return (
     <>
       {/* Top bar: visible on all sizes, but on mobile we keep it compact */}

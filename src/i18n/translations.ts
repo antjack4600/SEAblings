@@ -1,4 +1,10 @@
 // src/i18n/translations.ts — message catalogs for SEAblings
+// `Messages` is the full flat key set; each language supplies a Partial<Messages>.
+// EN is the complete baseline, other catalogs are best-effort community work.
+// EXTRA holds seven UI/legal keys authored per language and is merged last so
+// those never fall back to English. getMessages(code) merges EN + catalog + EXTRA,
+// so every key resolves. Richer authored article translations live separately in
+// src/lib/feedTranslations.ts.
 export interface Messages {
   // Landing
   landingTitle: string;
@@ -1141,6 +1147,7 @@ const EXTRA: Record<string, ExtraMessages> = {
   ceb: { languageCount: "17 ka lenguahe", aseanLabel: "ASEAN · 11 ka nasod", feedOriginal: "Orihinal", termsLink: "Mga Termino sa Paggamit", privacyLink: "Polisiya sa Privacy", legalDisclaimer: "Ang mga ngalan ug bandera sa nasod gigamit nga deskripsyon, dili pag-endorso.", legalIntro: "Impormasyon sa balaod" },
 };
 
+// BR spreads MS because Brunei Malay is almost identical to the Malaysian catalog.
 export const MESSAGES: Record<string, Partial<Messages>> = {
   en: EN,
   id: ID,
@@ -1162,5 +1169,6 @@ export const MESSAGES: Record<string, Partial<Messages>> = {
 };
 
 export function getMessages(code: string): Messages {
+  // Merge order matters: EN baseline, then language overrides, then authored EXTRA.
   return { ...EN, ...MESSAGES[code], ...EXTRA[code] } as Messages;
 }

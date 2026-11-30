@@ -1,5 +1,10 @@
 // src/i18n/legal.ts — authored terms and privacy documents for all 17 languages.
 // Every code has its own prose. No machine translation, no English fallback.
+// Shape: LegalCatalog = { terms, privacy }; each LegalDocument has a title, intro,
+// ordered sections and an optional disclaimer. CATALOGS maps an i18n code to its
+// catalog; getLegal(code) falls back to English only for unknown codes, since all
+// configured languages have a real entry. The ASEAN-flags disclaimer lives on
+// Terms documents rather than Privacy, which is why the field is optional.
 
 export interface LegalSection {
   heading: string;
@@ -426,10 +431,12 @@ const ceb: LegalCatalog = {
   },
 };
 
+// Keys must match the i18n codes in config.ts; one authored catalog per language.
 const CATALOGS: Record<string, LegalCatalog> = {
   en, id, ms, th, vi, my, km, tl, lo, br, rki, pt, tet, zh, yue, ilo, ceb,
 };
 
 export function getLegal(code: string): LegalCatalog {
+  // Fallback is only for unknown codes, never for a missing authored translation.
   return CATALOGS[code] ?? en;
 }

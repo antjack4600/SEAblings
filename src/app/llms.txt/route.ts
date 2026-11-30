@@ -1,6 +1,12 @@
+// Serves a static llms.txt document for AI crawlers at /llms.txt.
+// The plain-text body advertises the app's purpose and links to its pages and public APIs,
+// giving LLM agents a concise map of SEAblings Only. All URLs are hard-coded to the local
+// origin (localhost:3101) and must be updated when deployed elsewhere. Output is a UTF-8
+// plain-text NextResponse; no inputs, DB access, or authentication are involved.
 import { NextResponse } from "next/server";
 
 export async function GET() {
+  // Static agent-facing document; links target localhost:3101 by design.
   const text = `# SEAblings Only
 
 > The community news feed of ASEAN — read the news of your country and the region, in 17

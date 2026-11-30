@@ -1,3 +1,11 @@
+/**
+ * feedTranslations.ts — authored multilingual headlines/summaries for seeded posts.
+ * Responsibility: hold hand-written translations keyed by numeric post id, with a
+ * closest-base fallback map for language variants lacking a direct entry.
+ * Exported API: FeedTranslation (interface), LANGUAGE_BASE, FEED_TRANSLATIONS.
+ * Invariants: no runtime translation API; keys are seeded post ids; db.ts copies
+ * entries into posts.translations only when that column is still empty.
+ */
 // src/lib/feedTranslations.ts — authored headlines and summaries for the seeded feed.
 // One authored pair per seeded post per configured language. No runtime translation API.
 
@@ -17,6 +25,8 @@ export const LANGUAGE_BASE: Record<string, string> = {
   ceb: "tl",
 };
 
+// Outer key = seeded post id; inner key = language code; each value is the
+// authored title/summary pair used when a reader switches to that language.
 export const FEED_TRANSLATIONS: Record<number, Record<string, FeedTranslation>> = {
   1: {
     en: { title: "Indonesian forest fires return", summary: "Fire officials in West Kalimantan report haze spreading to nearby villages and schools." },

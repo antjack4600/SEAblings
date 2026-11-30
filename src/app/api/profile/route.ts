@@ -1,3 +1,9 @@
+// Profile API: GET /api/profile?uid=.. reads a profile; POST upserts client-curated fields.
+// Role in app: stores the community profile (country, language, bio, avatar, etc.) used by the
+// feed and profile page. Inputs are a uid plus, for POST, whitelisted string fields from
+// PROFILE_KEYS; outputs are the profile JSON (GET) or { ok, profile } (POST), with 400 on
+// missing/invalid input. The uid is client-asserted because the Firebase web SDK cannot verify
+// tokens server-side; fields are whitelisted, trimmed and string-only to limit abuse.
 import { NextResponse } from "next/server";
 import { getProfile, upsertProfile, type Profile } from "@/lib/db";
 
@@ -25,6 +31,7 @@ export async function POST(req: Request) {
   const uid = typeof input.uid === "string" && input.uid.trim() !== "" ? input.uid.trim() : null;
   if (!uid) return NextResponse.json({ error: "uid required" }, { status: 400 });
 
+  // Whitelist: only known keys survive, and non-strings are ignored rather than coerced.
   const allowed: Partial<Profile> = {};
   for (const key of PROFILE_KEYS) {
     const v = (input as Record<string, unknown>)[key];
