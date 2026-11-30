@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb, getProfile } from "@/lib/db";
+import { UNIQUE_COUNTRIES } from "@/lib/equalCoverage";
 
 export async function POST(req: Request) {
   try {
@@ -23,7 +24,12 @@ export async function POST(req: Request) {
     const media_url = typeof input.media_url === "string" && input.media_url.trim() ? input.media_url.trim().slice(0, 500) : null;
     const summary = typeof input.summary === "string" && input.summary.trim() ? input.summary.trim().slice(0, 300) : null;
     const language_code = typeof input.language_code === "string" && input.language_code.trim() ? input.language_code.trim().slice(0, 10) : "en";
-    const country_code = typeof input.country_code === "string" && input.country_code.trim() ? input.country_code.trim().slice(0, 32) : "united_states";
+    // Validate country server-side: only ASEAN countries in the equal-coverage
+    // list are accepted, otherwise the post would be filtered out of the feed.
+    const country_code = typeof input.country_code === "string" ? input.country_code.trim() : "";
+    if (!UNIQUE_COUNTRIES.includes(country_code)) {
+      return NextResponse.json({ error: "Invalid country_code" }, { status: 400 });
+    }
 
     let poll_options: string | null = null;
     if (kind === "poll" && Array.isArray(input.poll_options)) {

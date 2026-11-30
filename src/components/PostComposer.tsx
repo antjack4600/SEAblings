@@ -1,12 +1,19 @@
 "use client";
 import { useState } from "react";
 import { useAuth } from "@/app/providers/AuthProvider";
+// Country options come from the same language→country map that drives equal
+// coverage, so every post we create is guaranteed to be visible in the feed.
+import { LANGUAGES } from "@/lib/languages";
+
+const COUNTRIES = [...new Set(LANGUAGES.map((l) => l.country))];
 
 type Props = { onPosted: () => void };
 
 export default function PostComposer({ onPosted }: Props) {
   const { user } = useAuth();
   const [kind, setKind] = useState<"text" | "video" | "poll">("text");
+  // Default to the first ASEAN country so posts are never dropped by the feed filter.
+  const [country, setCountry] = useState<string>(COUNTRIES[0]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
@@ -36,7 +43,7 @@ export default function PostComposer({ onPosted }: Props) {
           media_url: kind === "video" ? mediaUrl || undefined : undefined,
           poll_options: pollOptions,
           language_code: "en",
-          country_code: "united_states",
+          country_code: country,
         }),
       });
       const j = await res.json().catch(() => ({}));
@@ -63,6 +70,14 @@ export default function PostComposer({ onPosted }: Props) {
             <option value="text">Text</option>
             <option value="video">Video (URL)</option>
             <option value="poll">Poll</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: "0.25rem" }}>
+          <span style={{ fontSize: "0.8rem", color: "var(--ink-soft)" }}>Country</span>
+          <select value={country} onChange={(e) => setCountry(e.target.value)} className="px-3 py-2 rounded" style={{ background: "rgba(255,255,255,0.08)", color: "var(--ink)", border: "1px solid var(--line)" }}>
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>{c.replaceAll("_", " ").replace(/\b\w/g, (ch) => ch.toUpperCase())}</option>
+            ))}
           </select>
         </label>
         <label style={{ display: "grid", gap: "0.25rem" }}>
