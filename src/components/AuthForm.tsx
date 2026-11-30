@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
 import {
-  createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signOut,
   getAuth,
 } from "firebase/auth";
 import { getFirebaseApp } from "@/firebase";
@@ -30,57 +30,33 @@ export default function AuthForm({ title }: { title?: string }) {
   const [resetBusy, setResetBusy] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function onSubmit(e: React.FormEvent) {
+  async function onSignIn(e: React.FormEvent) {
     e.preventDefault();
-    // Emails are normalized to lowercase; a missing "@" or stray symbols fail validation.
     const emailNorm = email.trim().toLowerCase();
     if (!EMAIL_RE.test(emailNorm)) {
       setMsg(m.validEmailMsg);
-      setBusy(false);
       return;
     }
     setBusy(true);
+    setMsg("");
     const auth = getAuth(getFirebaseApp());
-    let successMsg = "";
     try {
-      try {
-        await signInWithEmailAndPassword(auth, emailNorm, password);
-        successMsg = m.signedInMsg;
-      } catch (err: unknown) {
-        // Firebase email-enumeration protection turns "no such user" into
-        // auth/invalid-credential (and auth/invalid-login-credentials on some
-        // SDKs). Treat that as a signup attempt, but do not create an account
-        // for an existing user who simply mistyped their password.
-        const code = firebaseErrorCode(err);
-        const looksLikeNewUser =
-          code === "auth/user-not-found" ||
-          code === "auth/invalid-credential" ||
-          code === "auth/invalid-login-credentials" ||
-          code === "auth/wrong-password";
-        if (looksLikeNewUser) {
-          try {
-            await createUserWithEmailAndPassword(auth, emailNorm, password);
-            successMsg = m.signupMsg;
-          } catch (createErr: unknown) {
-            if (firebaseErrorCode(createErr) === "auth/email-already-in-use") {
-              setMsg(m.errorMsg);
-              setBusy(false);
-              return;
-            }
-            throw createErr;
-          }
-        } else {
-          throw err;
-        }
+      const cred = await signInWithEmailAndPassword(auth, emailNorm, password);
+      if (!cred.user.emailVerified) {
+        setMsg("Signed in, but your email is not verified yet. Please check your inbox (and spam) for the verification link.");
+        // Allow them in for now (don't sign out) — or sign out? Better to let them in but remind.
+        setBusy(false);
+        return;
       }
+      setMsg(m.signedInMsg);
     } catch {
       setMsg(m.errorMsg);
+    } finally {
       setBusy(false);
-      return;
     }
-    setMsg(successMsg);
-    setBusy(false);
   }
+
+
 
   async function onForgot(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
@@ -101,9 +77,9 @@ export default function AuthForm({ title }: { title?: string }) {
     }
   }
 
-  // noValidate: show the app's localized validation message instead of the browser's English one.
   return (
-    <form noValidate onSubmit={onSubmit} method="post" className="flex flex-col gap-3 w-full">
+    <form noValidate onSubmit={onSignIn} method="post" className="flex flex-col gap-3 w-full">
+      {title ? <h2 className="text-lg font-semibold text-foreground">{title}</h2> : null}
       <label className="text-sm text-foreground/70">
         {m.email}
         <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
@@ -112,9 +88,14 @@ export default function AuthForm({ title }: { title?: string }) {
         {m.password}
         <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
       </label>
-      <button type="submit" disabled={busy} className="min-h-[44px] rounded-md bg-accent px-3 py-2 font-medium text-background hover:bg-accent/90 disabled:opacity-50">
-        {busy ? "…" : m.signinButton}
-      </button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+        <button type="submit" disabled={busy} className="min-h-[44px] flex-1 rounded-md bg-accent px-3 py-2 font-medium text-background hover:bg-accent/90 disabled:opacity-50">
+          {busy ? "…" : "Sign in"}
+        </button>
+        <a href="/sign-up" className="min-h-[44px] flex-1 rounded-md border border-accent px-3 py-2 font-medium text-accent hover:bg-accent/10 disabled:opacity-50 text-center flex items-center justify-center">
+          Sign up
+        </a>
+      </div>
       <button type="button" onClick={onForgot} disabled={resetBusy} className="self-start text-xs text-gold underline hover:opacity-80 disabled:opacity-50">
         {m.forgotPasswordLabel}
       </button>

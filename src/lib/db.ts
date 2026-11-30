@@ -41,6 +41,7 @@ export function getDb(): Database.Database {
         date_of_birth TEXT,
         bio TEXT,
         avatar TEXT,
+        role TEXT DEFAULT 'user',
         created_at TEXT,
         updated_at TEXT
       );
@@ -55,7 +56,7 @@ export function getDb(): Database.Database {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT,
         summary TEXT,
-        kind TEXT NOT NULL,
+        kind TEXT,
         country_code TEXT,
         tags TEXT,
         status TEXT DEFAULT 'draft',
@@ -83,9 +84,12 @@ export function getDb(): Database.Database {
     if (!profileCols.some((c) => c.name === "avatar")) {
       db.exec("ALTER TABLE profiles ADD COLUMN avatar TEXT");
     }
+    if (!profileCols.some((c) => c.name === "role")) {
+      db.exec("ALTER TABLE profiles ADD COLUMN role TEXT DEFAULT 'user'");
+    }
     // Migration: friend/like connections between users.
     const friendCols = db.prepare("PRAGMA table_info(friends)").all() as Array<{ name: string }>;
-    if (!friendCols.some((c) => c.name === "id")) {
+    if (friendCols.length === 0) {
       db.exec(`
         CREATE TABLE IF NOT EXISTS friends (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -100,6 +104,12 @@ export function getDb(): Database.Database {
     const postCols = db.prepare("PRAGMA table_info(posts)").all() as Array<{ name: string }>;
     if (!postCols.some((c) => c.name === "translations")) {
       db.exec("ALTER TABLE posts ADD COLUMN translations TEXT");
+    }
+    if (!postCols.some((c) => c.name === "poll_options")) {
+      db.exec("ALTER TABLE posts ADD COLUMN poll_options TEXT");
+    }
+    if (!postCols.some((c) => c.name === "poll_votes")) {
+      db.exec("ALTER TABLE posts ADD COLUMN poll_votes TEXT");
     }
     // Seed only posts that have no translations yet; never overwrite edits.
     const rows = db.prepare("SELECT id, translations FROM posts").all() as Array<{ id: number; translations: string | null }>;
@@ -152,7 +162,27 @@ export function seedDb(): void {
 }
 
 export function getPosts(limit = 50): Post[] {
-  return getDb().prepare("SELECT * FROM posts ORDER BY created_at DESC LIMIT ?").all(limit) as Post[];
+  const rows = getDb().prepare("SELECT * FROM posts ORDER BY created_at DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
+  return rows.map((r) => {
+    let poll_votes: Record<string, string[]> | undefined;
+    if (r.poll_votes) {
+      try {
+        const parsed = JSON.parse(String(r.poll_votes));
+        if (Array.isArray(parsed)) {
+          poll_votes = {}; // old format, ignore
+        } else if (parsed && typeof parsed === "object") {
+          poll_votes = parsed as Record<string, string[]>;
+        }
+      } catch {
+        poll_votes = undefined;
+      }
+    }
+    return {
+      ...r,
+      poll_options: r.poll_options ? JSON.parse(String(r.poll_options)) : undefined,
+      poll_votes,
+    };
+  }) as unknown as Post[];
 }
 
 export function getComments(postId: number): Comment[] {
@@ -169,12 +199,43 @@ export function addComment(postId: number, userId: string | null, body: string):
 export function addSuggestion(input: Partial<Suggestion>): number {
   const info = getDb().prepare(
     "INSERT INTO suggestions (title, summary, kind, country_code, tags, status) VALUES (?, ?, ?, ?, ?, 'draft')"
-  ).run(input.title ?? null, input.summary ?? null, input.kind ?? "topic", input.country_code ?? null, input.tags ?? null);
+  ).run(input.title ?? null, input.summary ?? null, input.kind ?? null, input.country_code ?? null, input.tags ?? null);
   return Number(info.lastInsertRowid);
 }
 
 export function addUser(user: User): void {
   getDb().prepare("INSERT OR IGNORE INTO users (uid, email, display_name) VALUES (?, ?, ?)").run(user.uid, user.email, user.displayName);
+}
+
+export function setProfileRole(uid: string, role: "admin" | "creator" | "user"): void {
+  const d = getDb();
+  // ensure profile row exists
+  const exists = d.prepare("SELECT uid FROM profiles WHERE uid = ?").get(uid);
+  if (!exists) {
+    d.prepare("INSERT INTO profiles (uid, role, created_at, updated_at) VALUES (?, ?, datetime('now'), datetime('now'))").run(uid, role);
+    return;
+  }
+  d.prepare("UPDATE profiles SET role = ?, updated_at = datetime('now') WHERE uid = ?").run(role, uid);
+}
+
+export function listProfilesForAdmin(): Array<{ uid: string; email: string | null; username: string | null; role: string | null }> {
+  const d = getDb();
+  return d
+    .prepare(
+      "SELECT p.uid, u.email, p.username, p.role FROM profiles p LEFT JOIN users u ON u.uid = p.uid ORDER BY p.uid ASC LIMIT 200"
+    )
+    .all() as Array<{ uid: string; email: string | null; username: string | null; role: string | null }>;
+}
+
+export function deleteAccountByUid(uid: string): void {
+  const d = getDb();
+  d.prepare("DELETE FROM comments WHERE user_id = ?").run(uid);
+  d.prepare("DELETE FROM profiles WHERE uid = ?").run(uid);
+  d.prepare("DELETE FROM users WHERE uid = ?").run(uid);
+}
+
+export function deleteCommentById(id: number): void {
+  getDb().prepare("DELETE FROM comments WHERE id = ?").run(id);
 }
 
 export interface Profile {
@@ -189,6 +250,7 @@ export interface Profile {
   date_of_birth: string | null;
   bio: string | null;
   avatar: string | null;
+  role?: string | null;
 }
 
 export function getProfile(uid: string): Profile | null {

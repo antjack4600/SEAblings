@@ -1,0 +1,100 @@
+"use client";
+import { useState } from "react";
+import { useAuth } from "@/app/providers/AuthProvider";
+
+export default function AdminBar() {
+  const { user } = useAuth();
+  const [targetUid, setTargetUid] = useState("");
+  const [commentId, setCommentId] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!user) return null;
+
+  const grantCreator = async () => {
+    if (!targetUid.trim()) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/roles", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ callerUid: user.uid, callerEmail: user.email, targetUid: targetUid.trim(), role: "creator" }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j?.error || "Failed");
+      setMsg("Creator role granted.");
+      setTargetUid("");
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (!targetUid.trim()) return;
+    if (!confirm(`Delete account ${targetUid.trim()} and their data? This cannot be undone.`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const q = new URLSearchParams({ callerUid: user.uid, callerEmail: user.email ?? "" });
+      const res = await fetch(`/api/accounts/${encodeURIComponent(targetUid.trim())}?${q}`, { method: "DELETE" });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j?.error || "Failed");
+      setMsg("Account deleted.");
+      setTargetUid("");
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const eraseComment = async () => {
+    const id = Number(commentId);
+    if (!Number.isFinite(id)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const q = new URLSearchParams({ callerUid: user.uid, callerEmail: user.email ?? "" });
+      const res = await fetch(`/api/comments/${id}?${q}`, { method: "DELETE" });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j?.error || "Failed");
+      setMsg("Comment erased.");
+      setCommentId("");
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="feed-card" style={{ padding: "1.5rem", border: "1px solid var(--gold-dim)" }} aria-label="Admin controls">
+      <h3 style={{ marginTop: 0, marginBottom: "0.75rem", fontFamily: "var(--font-latin-heading), sans-serif", color: "var(--gold-bright)" }}>Admin controls</h3>
+      <div style={{ display: "grid", gap: "0.75rem" }}>
+        <label style={{ display: "grid", gap: "0.25rem" }}>
+          <span style={{ fontSize: "0.8rem", color: "var(--ink-soft)" }}>Target user UID (for grant/delete)</span>
+          <input value={targetUid} onChange={(e) => setTargetUid(e.target.value)} className="px-3 py-2 rounded" style={{ background: "rgba(255,255,255,0.06)", color: "var(--ink)", border: "1px solid var(--line)" }} placeholder="Firebase UID" />
+        </label>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <button type="button" disabled={busy} onClick={grantCreator} className="rounded-full px-4 py-2 text-sm font-medium disabled:opacity-60" style={{ background: "rgba(212,175,55,0.15)", color: "var(--gold-bright)", border: "1px solid var(--gold-dim)" }}>
+            Grant creator
+          </button>
+          <button type="button" disabled={busy} onClick={deleteAccount} className="rounded-full px-4 py-2 text-sm font-medium disabled:opacity-60" style={{ background: "rgba(200,80,80,0.15)", color: "#ffb0b0", border: "1px solid rgba(200,80,80,0.4)" }}>
+            Delete account
+          </button>
+        </div>
+        <label style={{ display: "grid", gap: "0.25rem" }}>
+          <span style={{ fontSize: "0.8rem", color: "var(--ink-soft)" }}>Erase comment by ID</span>
+          <input value={commentId} onChange={(e) => setCommentId(e.target.value)} className="px-3 py-2 rounded" style={{ background: "rgba(255,255,255,0.06)", color: "var(--ink)", border: "1px solid var(--line)" }} placeholder="Comment ID" />
+        </label>
+        <button type="button" disabled={busy} onClick={eraseComment} className="rounded-full px-4 py-2 text-sm font-medium w-fit disabled:opacity-60" style={{ background: "rgba(200,80,80,0.15)", color: "#ffb0b0", border: "1px solid rgba(200,80,80,0.4)" }}>
+          Erase comment
+        </button>
+        {msg && <p className="text-sm text-gold" role="status">{msg}</p>}
+      </div>
+    </section>
+  );
+}

@@ -15,9 +15,13 @@ import ShaderBackground from "@/components/ShaderBackground";
 import FeedStories from "@/components/FeedStories";
 import FeedSidebar from "@/components/FeedSidebar";
 import type { Post } from "@/lib/types";
+import { useRole } from "@/hooks/useRole";
+import PostComposer from "@/components/PostComposer";
+import AdminBar from "@/components/AdminBar";
 
 export default function FeedPage() {
   const { user } = useAuth();
+  const { role, isAdmin } = useRole();
   const { lang } = useLanguageStore();
   const m = t(lang);
   const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
@@ -38,29 +42,25 @@ export default function FeedPage() {
 
   useEffect(() => {
     if (!user) return;
-    const controller = new AbortController();
-    let active = true;
-    setLoading(true);
-    fetch(`/api/feed?lang=${encodeURIComponent(lang)}`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`feed request failed: ${response.status}`);
-        return response.json();
-      })
-      .then((data: unknown) => {
-        if (!active) return;
-        setPosts(Array.isArray(data) ? (data as Post[]) : []);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setPosts([]);
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
+    reloadFeed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, lang]);
+
+  async function reloadFeed() {
+    const controller = new AbortController();
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/feed?lang=${encodeURIComponent(lang)}`, { signal: controller.signal });
+      if (!response.ok) throw new Error(`feed request failed: ${response.status}`);
+      const data: unknown = await response.json();
+      setPosts(Array.isArray(data) ? (data as Post[]) : []);
+    } catch {
+      setPosts([]);
+    } finally {
+      setLoading(false);
+    }
+    return () => controller.abort();
+  }
 
   if (!user) {
     return (
@@ -94,6 +94,16 @@ export default function FeedPage() {
               <p className="feed-filter-note" role="status">
                 Showing stories from <strong>{country}</strong> · use the sidebar to clear the filter.
               </p>
+            ) : null}
+            {user ? (
+              <div id="create-post">
+                <PostComposer onPosted={() => void reloadFeed()} />
+              </div>
+            ) : null}
+            {isAdmin ? (
+              <div id="admin-controls">
+                <AdminBar />
+              </div>
             ) : null}
             {loading ? (
               <ul aria-label={m.loading} className="feed-skeleton">

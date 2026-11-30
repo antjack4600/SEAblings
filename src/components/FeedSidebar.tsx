@@ -10,6 +10,7 @@ import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { useLanguageStore } from "@/i18n/store";
 import { t } from "@/i18n/t";
 import { LANGUAGES } from "@/i18n/config";
+import { useRole } from "@/hooks/useRole";
 
 type Props = {
   country: string | null;
@@ -23,6 +24,7 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const { lang } = useLanguageStore();
+  const { role, isAdmin } = useRole();
   const m = t(lang);
   const locale = LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
   let displayNames: Intl.DisplayNames | null = null;
@@ -68,10 +70,25 @@ export default function FeedSidebar({ country, onSelectCountry, onSignOut }: Pro
       <>
         <div className="feed-sidebar-head">
           <LanguageSwitcher id={`feed-sidebar-language-${prefix}`} />
+          <p style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "0.35rem 0 0", textTransform: "capitalize" }}>
+            Role: {isAdmin ? "admin" : role}
+          </p>
         </div>
         <nav aria-label="Feed sidebar" className="feed-sidebar-nav">
           <ul className="feed-sidebar-links">
             {link("/feed", m.feedTitle)}
+            <li>
+              <a href="#create-post" className="feed-sidebar-link" onClick={closeDrawer}>
+                Create post
+              </a>
+            </li>
+            {isAdmin ? (
+              <li>
+                <a href="#admin-controls" className="feed-sidebar-link" onClick={closeDrawer}>
+                  Admin controls
+                </a>
+              </li>
+            ) : null}
             {link("/profile", m.footerProfile)}
             {link("/suggestions", m.footerSuggestions)}
             {link("/settings", m.footerSettings)}

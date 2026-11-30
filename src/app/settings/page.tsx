@@ -11,9 +11,7 @@ import { useAuth } from "@/app/providers/AuthProvider";
 import Footer from "@/components/Footer";
 
 const options: Array<{ value: Mode; labelKey: "optLight" | "optDark" | "optSystem" }> = [
-  { value: "light", labelKey: "optLight" },
   { value: "dark", labelKey: "optDark" },
-  { value: "system", labelKey: "optSystem" },
 ];
 
 const inputClass =
@@ -90,44 +88,11 @@ export default function SettingsPage() {
         </div>
         <p className="text-sm text-foreground/60">{m.settingsDesc}</p>
         <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Community and reading — choose the language you read the site in. Every page of SEAblings
-          Only translates, from your profile to the community posts, so you can follow the news in
-          your language. The community news feed of ASEAN brings stories from Indonesia, Malaysia,
-          Thailand, Vietnam, Myanmar, Laos, Cambodia and the Philippines, in 17 languages, and you
-          can comment on the posts you care about.
+          Choose your language with the switcher above; it applies across the site and to your account. Dark mode is always on.
         </p>
-        <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Your language choice is saved with your account, so it applies the next time you sign
-          in on another device. The switcher next to the heading changes the current visit only.
-          Either option covers the feed, the comments and every page of the site, including this
-          one. If you read more than one language, change it whenever you like — nothing is
-          locked in.
+        <p className="mt-6 text-sm text-foreground/70">
+          {m.darkModeLabel}: <span className="text-foreground">Dark (always on)</span>
         </p>
-        <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Appearance and account controls live together here so you can set the site up once and
-          get back to reading. Password changes take effect right away, while removing an account
-          is a permanent step with no undo. Keep the email address on your account current so
-          you can always recover access if you lose a device.
-        </p>
-        <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Dark mode — choose between Light, Dark, and System to follow your computer&apos;s
-          setting. The site reads better in dark mode for many people, and you can switch back to
-          Light or System at any time. Dark mode applies across every page of SEAblings Only.
-        </p>
-        <label className="mt-6 block text-sm font-medium text-foreground/70">
-          {m.darkModeLabel}
-          <select
-            value={mode}
-            onChange={(e) => setMode(e.target.value as Mode)}
-            className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
-          >
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {m[o.labelKey]}
-              </option>
-            ))}
-          </select>
-        </label>
         {user && (
           <div className="space-y-4">
             <p className="mt-6 text-sm leading-relaxed text-foreground/60">
@@ -199,19 +164,8 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
-        <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Your profile is public — the community sees your country, language and bio. You can set
-          all of these on the profile page, and the site translates to your chosen language as you
-          browse. Set it up once, and it follows you across every page of SEAblings Only.
-        </p>
-        <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Questions about your account? Your username, name, country and bio are all editable on
-          the profile page, and every choice you make here can be changed again later. The
-          language you choose applies to every page of SEAblings Only — the community posts,
-          comments, the profile and the settings all translate for you as you browse.
-        </p>
         <p className="mt-6 text-xs text-foreground/40">
-          Dark mode applies across every page. Choose System to follow your computer&apos;s setting.
+          Edit your profile (country, language, bio) on the Profile page.
         </p>
         <Footer />
       </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Post } from "@/lib/types";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { LANGUAGES } from "@/i18n/config";
@@ -43,6 +44,34 @@ function timeAgo(iso: string, locale: string): string {
   return rtf.format(Math.floor(-hours / 24), "day");
 }
 
+function getYouTubeId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtube.com")) {
+      return u.searchParams.get("v");
+    }
+    if (u.hostname === "youtu.be") {
+      return u.pathname.slice(1) || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function getVimeoId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("vimeo.com")) {
+      const parts = u.pathname.split("/").filter(Boolean);
+      return parts[0] || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export default function PostCard({
   post,
   locale,
@@ -53,14 +82,44 @@ export default function PostCard({
   originalLabel: string;
 }) {
   const { user } = useAuth();
+  const [pollVotes, setPollVotes] = useState<Record<string, string[]>>(post.poll_votes && typeof post.poll_votes === "object" && !Array.isArray(post.poll_votes) ? post.poll_votes : {});
   const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
   const mediaUrl: string | undefined = post.media_url ?? undefined;
+
+  const castVote = async (optionIndex: number) => {
+    if (!user) return;
+    try {
+      const res = await fetch(`/api/posts/${post.id}/vote`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ uid: user.uid, optionIndex }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (res.ok && j.votes && typeof j.votes === "object") setPollVotes(j.votes as Record<string, string[]>);
+    } catch {
+      // ignore
+    }
+  };
+
+  const totalVotes = Object.values(pollVotes).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+  const myVoteIndex = user ? Object.entries(pollVotes).find(([, arr]) => Array.isArray(arr) && arr.includes(user.uid))?.[0] : undefined;
+
   return (
     <article data-post-card className="feed-card">
       {mediaUrl && (
         <div className="feed-media">
           {post.kind === "video" ? (
-            <video controls className="feed-media-video" src={mediaUrl} />
+            (() => {
+              const ytId = getYouTubeId(mediaUrl);
+              if (ytId) {
+                return <iframe className="feed-media-video" src={`https://www.youtube.com/embed/${ytId}`} title={post.title ?? "Video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
+              }
+              const vimeoId = getVimeoId(mediaUrl);
+              if (vimeoId) {
+                return <iframe className="feed-media-video" src={`https://player.vimeo.com/video/${vimeoId}`} title={post.title ?? "Video"} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
+              }
+              return <video controls className="feed-media-video" src={mediaUrl} />;
+            })()
           ) : (
             <img src={mediaUrl} alt={post.title ?? ""} className="feed-media-img" />
           )}
@@ -81,8 +140,34 @@ export default function PostCard({
         </span>
       </div>
       <h2 data-post-title className="feed-card-title">{post.title || "(untitled)"}</h2>
-      {post.summary && (
+      {post.kind === "poll" && Array.isArray(post.poll_options) && post.poll_options.length > 0 && (
+        <div style={{ margin: "0.75rem 0", display: "grid", gap: "0.5rem" }}>
+          <p style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Poll · {totalVotes} vote{totalVotes === 1 ? "" : "s"}</p>
+          {post.poll_options.map((opt, i) => {
+            const count = (pollVotes[String(i)] || []).length;
+            const isMine = myVoteIndex === String(i);
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => void castVote(i)}
+                disabled={!user}
+                className="text-left w-full rounded-md px-3 py-2 disabled:opacity-60"
+                style={{ border: isMine ? "1px solid var(--gold)" : "1px solid var(--line)", background: isMine ? "rgba(255,200,87,0.15)" : "rgba(255,255,255,0.04)", color: "var(--ink)" }}
+              >
+                <span>{opt}</span>
+                <span style={{ float: "right", color: "var(--ink-soft)", fontSize: "0.85rem" }}>{count}</span>
+              </button>
+            );
+          })}
+          {!user && <p className="text-xs text-foreground/60">Sign in to vote.</p>}
+        </div>
+      )}
+      {post.summary && post.kind !== "poll" && (
         <p className="feed-card-summary">{post.summary}</p>
+      )}
+      {post.body && post.kind !== "poll" && (
+        <p style={{ whiteSpace: "pre-wrap", color: "var(--ink-soft)", marginTop: "0.5rem" }}>{post.body}</p>
       )}
       <div className="feed-card-meta">
         {post.country_code && (

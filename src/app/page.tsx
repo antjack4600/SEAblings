@@ -2,6 +2,8 @@
 // Everything a visitor needs to sign in is visible without scrolling.
 "use client";
 import { useEffect, useState } from "react";
+import { getAuth, signOut } from "firebase/auth";
+import { getFirebaseApp } from "@/firebase";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -18,11 +20,13 @@ export default function LandingPage() {
   const m = t(lang);
   const [visualHeight, setVisualHeight] = useState<number | null>(null);
 
-  // Signed-in users go straight to the feed. Profile details are optional and
-  // reachable from the footer; the sign-in flow never detours through /profile.
-  useEffect(() => {
-    if (user) window.location.replace("/feed");
-  }, [user]);
+  async function onSignOut() {
+    try {
+      await signOut(getAuth(getFirebaseApp()));
+    } finally {
+      window.location.reload();
+    }
+  }
 
   // iOS Safari does not resize dvh for the virtual keyboard. When the visual
   // viewport shrinks, cap the shell to it and let the form scroll into reach.
@@ -103,7 +107,17 @@ export default function LandingPage() {
             goes live. The discussion continues across the region every day.
           </p>
           <div className="enter-stagger delay-3 mt-5">
-            <AuthForm />
+            {user ? (
+              <div className="text-center space-y-3">
+                <p className="text-foreground/80">You’re signed in.</p>
+                <a href="/feed" className="inline-block rounded-md bg-accent px-6 py-3 font-medium text-background hover:bg-accent/90">Open Feed</a>
+                <div>
+                  <button type="button" onClick={onSignOut} className="text-sm text-gold underline hover:opacity-80">Sign out</button>
+                </div>
+              </div>
+            ) : (
+              <AuthForm />
+            )}
           </div>
         </div>
       </section>
