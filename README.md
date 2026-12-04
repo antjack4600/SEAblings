@@ -1,134 +1,242 @@
 # SEAblings Only
 
-Community news feed — ASEAN-region news in 15 languages. **Version 1**: public feed,
-email sign-in (click-to-verify), comments, profile, dark mode, multi-language UI.
+**SEAblings Only** is a free, multilingual community news feed for the ASEAN region.
+Members read stories from their own country and the wider region, in 17 languages,
+and can post text, video links and polls. The same code powers:
 
-- **Company:** SEAblings · **App name:** SEAblings Only
-- **Repo:** https://github.com/antjack4600/SEAblings (public, branch `main`)
-- **Design review + security review:** done (web-design-guidelines, security-review)
+- the **website** (Next.js, served locally at `http://localhost:3101` in dev), and
+- the **desktop app** (Electron, installable on Linux, Windows and macOS, with offline reading/posting/voting).
 
-## Stack
+- **Project folder:** `~/Desktop/ASEAN News Feed App/` — all project files stay here.
+- **Git repo:** this `app/` directory; remote `https://github.com/antjack4600/SEAblings.git`, branch `main`.
+- **Design/security reviews:** done; see `session-artifacts/` at the project root for reports.
 
-| Layer | Tech |
-|---|---|
-| Framework | Next.js 16 (App Router, Turbopack) |
-| Styles | Tailwind v4 (hand-written palette in `globals.css`) |
-| Auth | Firebase web SDK — email sign-up, click-to-verify |
-| Database | better-sqlite3 — local SQLite (`data/sea_blings.db`, gitignored) |
-| i18n | Custom store + 15-language catalog (English-first) |
-| Tests | Playwright (Python) — mobile/tablet |
-| Dev server | `npm run dev` on **port 3101** |
+---
 
-Notes:
-- Translations are best-effort — English is the source catalog; hard scripts
-  (Burmese, Khmer, Lao, Arakanese, Tetum, Cantonese) are approximate.
-- Local dev runs on port 3101 (dev-machine convention).
+## 1. Stack
 
-## Run locally
+| Layer | Choice | Notes |
+|---|---|---|
+| Framework | Next.js 16.4.6 (App Router, Turbopack, React 19.3) | `output: "standalone"` so Electron can bundle a self-contained server |
+| Styles | Tailwind v4 + hand-written tokens in `src/app/globals.css` | Forced dark mode with a light toggle; reduced-motion + focus-visible rules |
+| Auth | Firebase web SDK — email/password, click-to-verify | Client-side only; existing sessions persist locally |
+| Database | better-sqlite3 (`data/sea_blings.db` gitignored) | Single lazy connection; idempotent migrations in `src/lib/db.ts` |
+| i18n | Custom store + 17-language catalog | `src/i18n/config.ts`, `translations.ts`, `store.ts`, `t.ts` |
+| Desktop | Electron 45 + electron-builder 26 | `electron/main.cjs`, `electron/preload.cjs`, icons in `electron/icons/` |
+| QA | Python Playwright | Browser and Electron CDP scripts in `session-artifacts/` |
+
+---
+
+## 2. Run locally (website)
 
 ```bash
-cd app
+cd "/home/anthony/Desktop/ASEAN News Feed App/app"
 npm install
-npm run dev -p 3101
-# Open http://localhost:3101
+npm run dev -- -p 3101      # the "--" is required for Next's port flag
+# open http://localhost:3101
 ```
+
+Other commands:
+
+```bash
+npm run build               # production build (also creates .next/standalone)
+npm start                   # serve the production build
+npm run lint                # ESLint
+```
+
+`SITE_URL` defaults to `http://localhost:3101` (`src/lib/siteUrl.ts`) and is used for
+canonical/OG/sitemap/robots links.
 
 ### Pages
 
-| Route | What it is |
+| Route | What it does |
 |---|---|
-| `/` | Landing — login form. Signed-in users are redirected to `/feed` |
-| `/sign-in` | Same shared login form (AuthForm) |
-| `/feed` | **Focus page** — the feed. Client-fetched posts, optional country/language filter |
-| `/settings` | Dark mode (Light / Dark / System) |
-| `/profile` | Profile form (spec'd fields, see below) |
-| `/suggestions` | Anthony's suggestion intake (v1) |
+| `/` | Landing — sign-in form for guests, “Open Feed” shortcut for members |
+| `/sign-in` | Legacy redirect stub to `/` (the landing page hosts `AuthForm`) |
+| `/sign-up` | Creates a Firebase account, sends verification email, writes a profile |
+| `/verified` | Post-verification landing screen |
+| `/feed` | **Focus page** — sign-in gate, composer, story rail, one-post-at-a-time carousel, country filter, comments, votes; `AdminBar` for admins |
+| `/profile`, `/settings` | Profile fields, language, light/dark mode, password/sign-out/delete account |
+| `/suggestions` | Public suggestion form (drafts, honeypot spam guard) |
+| `/about`, `/contact`, `/privacy-policy`, `/terms` | Public legal/info pages, localized |
 
-## Data & seed
+### Posting rules (current product decision)
 
-- `data/sea_blings.db` — local SQLite dev DB (gitignored).
-- `seedDb()` re-seeds `language_coverage` (equal per ASEAN country) — wired to plan §4 tooling.
-- 5 sample posts (indonesia, malaysia, philippines, vietnam, cambodia) are pre-seeded locally.
-- The feed (`roundRobinFeed()`) returns the newest posts spread evenly across the
-  11 ASEAN countries (equal coverage by design).
+**Any signed-in user can create posts** (text, video URL, poll) from the composer in
+`/feed`. The API checks that a `uid` is present; the UI does not gate the composer by
+role. Admin-only actions (role changes, account deletion, moderation) remain role-gated
+via `src/lib/roles.ts` (admin email allowlist) and are enforced server-side.
 
-## API routes
+---
 
-| Route | Method | Behavior | Auth |
-|---|---|---|---|
-| `/api/feed` | GET | `roundRobinFeed(30)` — newest posts, equal per-ASEAN-country coverage | public |
-| `/api/comments` | GET `?postId=` | Comments on a post (`400` if `postId` invalid) | public |
-| `/api/comments` | POST `{body, postId, userId?}` | Insert comment (trimmed body → `201`). Anonymous community content | — |
-| `/api/suggestions` | GET / POST | Anthony's suggestion intake (drafts) | — |
-| `/api/profile` | GET `?uid=` | Profile for `uid`, or `null` (`400` if `uid` missing) | — |
-| `/api/profile` | POST `{uid, username?, name?, country?, language?, gender?, education?, city?, date_of_birth?, bio?}` | Upsert (whitelisted string fields, trimmed) → `400` if `uid` missing | — |
+## 3. Data model and API
 
-Profile note: the Firebase web SDK can't verify the caller's uid on the server
-(`verifyIdToken` is firebase-admin only), so the **client passes its own uid** —
-identity is asserted by the owner, not server-verified. Fields are whitelisted and string-only.
+`src/lib/db.ts` owns the SQLite connection, `CREATE TABLE IF NOT EXISTS` statements,
+`PRAGMA`-guarded `ALTER TABLE` migrations, and the seed data. `db.ts` reads the DB from
+`SEABLINGS_DATA_DIR` when set (Electron), otherwise `process.cwd()/data`.
 
-## i18n
+Main tables: `posts`, `users`, `profiles`, `comments`, `suggestions`, `language_coverage`,
+`friends`. Posts carry `kind` (`text` | `video` | `poll`), optional `media_url`, and
+poll columns:
 
-- 15 languages: `en, id, ms, th, vi, my, km, tl, lo, br (reuses Malay), rki, tet, pt, zh, yue`
-  (limit was 20; currently 15).
-- `LanguageSwitcher` is on **every page**; persists to localStorage key `sea_blings_lang`
-  and sets `<html lang>`.
-- Key files: `src/i18n/config.ts` (language list), `translations.ts` (message catalogs),
-  `store.ts` (state), `t.ts`, `LanguageSwitcher.tsx`.
-- `t(lang)` returns the messages object; `getMessages()` merges with English.
-- Feed filter: `src/lib/languages.ts` — the `(language, country)` options per language.
+- `poll_options`: JSON array of option labels.
+- `poll_votes`: JSON object `{ "0": [uid, ...], "1": [...] }` — vote counts per option index;
+  each user can hold only one vote, and voting the same option again removes it.
 
-## Dark mode
+| Route | Method | Behavior |
+|---|---|---|
+| `/api/feed?lang=` | GET | Localized posts via `roundRobinFeed(30)` — equal coverage across 11 ASEAN countries; non-ASEAN posts are prepended so no user post is lost |
+| `/api/posts` | POST | Creates text/video/poll post; validates country against the ASEAN list; requires `uid` |
+| `/api/posts/[id]/vote` | POST | Toggle a poll vote for `{uid, optionIndex}`; single-choice per user |
+| `/api/comments` | GET/POST | Comments for `?postId=`, or insert a comment |
+| `/api/comments/[id]` | DELETE | Admin comment moderation |
+| `/api/profile`, `/api/profile/exists` | GET/POST | Profile upsert / case-insensitive username check |
+| `/api/roles` | GET/POST | Admin-only role assignment (`admin` itself is not assignable) |
+| `/api/accounts/[id]` | DELETE | Admin-only account deletion with cascades |
+| `/api/friends` | GET/POST | Mutual-friend ("like") relations |
+| `/api/suggestions` | GET/POST | Public read + moderated intake |
 
-- `/settings`: Light / Dark / System — stored in localStorage key `sea_blings_mode`.
-- Applied globally via `html.classList` (`src/hooks/useMode.ts`) + `color-scheme`
-  in `globals.css`.
+**Important caveat:** Firebase web SDK cannot verify the caller's uid on the server
+(`verifyIdToken` is firebase-admin only), so uid/email are **client-asserted**. All
+fields are validated/whitelisted server-side and all SQL is parameterized; do not treat
+the uid as cryptographically verified.
 
-## Security notes
+Video posts support YouTube and Vimeo links (converted to iframes in `PostCard.tsx`)
+and direct video URLs (`<video>`). CSP `frame-src`/`media-src` in `next.config.ts`
+allows the embed origins.
 
-- **No hardcoded secrets**: `.env.local` (mode 600, gitignored) holds only the public
-  Firebase web config (`NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`,
-  `NEXT_PUBLIC_FIREBASE_PROJECT_ID`).
-- **All SQL** (better-sqlite3) is parameterized (`src/lib/db.ts`); profile fields whitelisted.
-- **No XSS sinks** — React escapes text; no `dangerouslySetInnerHTML` anywhere in `src/`.
-- Dependency audit (2026-11-22): 4 high-severity npm advisories in the firebase ecosystem
-  (`@firebase/firestore@4.20.0`, `@firebase/firestore-compat@0.4.18`, `@grpc/grpc-js@1.9.16`,
-  `firebase@13.4.0`). **Not reachable in this app** — `src/` imports only `firebase/app` and
-  `firebase/auth`; no Firestore or gRPC usage. npm's suggested fix is a major Firebase
-  downgrade (`npm audit fix --force`) — needs your review/testing before applying.
-- Two server bugs found & fixed during the security review:
-  `GET /api/profile` → 500 (now 400/200) and `POST /api/comments` → 500 on bad `postId`
-  (now 400). Live-verified against the running dev server.
+---
 
-## Tests
+## 4. Desktop app (Electron)
+
+### Build / run
 
 ```bash
-cd app
-.venv/bin/python tests/test_mobile.py
+# Development (builds Next, then opens Electron):
+npm run electron:dev
+
+# Installers (written to app/dist-electron/, gitignored):
+npm run electron:build:linux     # AppImage + .deb  (works on Linux)
+npm run electron:build:win       # NSIS .exe        (needs wine on Linux; prefer CI)
+npm run electron:build:mac       # .dmg + .zip      (requires a macOS host; prefer CI)
 ```
 
-Playwright, headless Chromium — **mobile 375×812 + tablet 768×1024**:
-- Feed page loads (mobile + tablet), sign-in form, settings page, no page/console errors.
-- Language switcher updates `<html lang>` (e.g. → `vi`).
-- Dark-mode toggle sets `html` class to `light`.
+Installers produced locally and in CI:
 
-Setup: `npm install -D @playwright/test && npx playwright install`
-(or the app venv: `python3 -m venv .venv && .venv/bin/pip install playwright && .venv/bin/python -m playwright install`).
+| OS | File | How produced |
+|---|---|---|
+| Linux | `dist-electron/SEAblings Only-0.1.0.AppImage`, `seablings-word_0.1.0_amd64.deb` | Local `npm run electron:build:linux` |
+| Windows | `dist-electron/ci/seablings-windows/SEAblings Only Setup 0.1.0.exe` | GitHub Actions (Windows runner) |
+| macOS | `dist-electron/ci/seablings-macos/*.dmg`, `*.zip` (x64) | GitHub Actions (macOS runner) |
 
-## Design
+To rebuild Windows/macOS artifacts:
 
-- Palette (`globals.css`): dark by default — `--background #0A1B2D`, `--foreground #E8E0D0`,
-  `--card #122338`, `--accent #0D9CA8`, `--gold #F2B84B`; `color-scheme` applied natively
-  for form controls.
-- Feedback colors: `--border`, `--gold` for messages.
+```bash
+gh workflow run "Build desktop installers" --repo antjack4600/SEAblings --ref main
+gh run download <run-id> --repo antjack4600/SEAblings --dir dist-electron/ci
+```
 
-## AGENTS.md note (Next.js)
+Workflow: `.github/workflows/build-desktop.yml`. macOS targets **x64** because the
+bundled `better-sqlite3` prebuild is `darwin-x64`; Apple Silicon runs it via Rosetta.
 
-This is Next.js 16 — "not the Next.js you know": read `node_modules/next/dist/docs/`
-before writing new server/route code (per the machine's `AGENTS.md`).
+### How it works
 
-## Next steps (after this README)
+1. `next build` emits `.next/standalone` (server, routes, node_modules) plus `.next/static`.
+2. Electron starts `server.js` as a child process on a free loopback port using
+   `ELECTRON_RUN_AS_NODE=1` (Electron's own Node ABI), with `SEABLINGS_DATA_DIR` pointing
+   at `app.getPath('userData')/data`.
+3. On first launch the app copies `seed/sea_blings.db` there; the installation folder is
+   never written to. The BrowserWindow loads `http://127.0.0.1:<port>/feed`.
+4. `electron/preload.cjs` exposes a minimal `seablingsDesktop` bridge (desktop flag +
+   guarded external-link opener). No Node access in the renderer.
 
-1. **Preview the site:** http://localhost:3101 (dev server still running).
-2. **Decide on the firebase major-downgrade advisory** from the security review.
-3. **Commit + push** this README (and anything else) to `origin/main`.
+### Offline behavior (by design)
+
+| Feature | Offline? | Why |
+|---|---|---|
+| Read old posts, comments, polls | Yes | Local server + local SQLite |
+| Post text/video links, vote, comment | Yes | Writes go to the local API/DB |
+| Existing Firebase sign-in | Yes | Firebase session persists locally |
+| First-time sign-in | No (needs internet) | Firebase must verify credentials; no passwords are cached locally |
+| YouTube/Vimeo playback | No (needs internet) | Remote embeds; post text/embed element remain visible |
+
+An `OfflineNotice` in the root layout tells the user what still works.
+
+### Icon
+
+The app/window/dock/taskbar icon comes from `ASEANAppLogoimage.png` at the project root,
+converted to `electron/icons/icon.png` (512²), `icon.ico` (multi-size) and `icon.icns`.
+`BrowserWindow` uses the PNG; electron-builder uses the platform-specific files.
+
+### Desktop troubleshooting
+
+- On this Ubuntu machine Electron exits under Wayland (color-manager errors); launch with
+  `--ozone-platform=x11`. Normal desktops usually need no flag.
+- If `next dev` says “Another next dev server is already running” after a crash, kill the
+  stale pid holding port 3101 and delete `app/.next/dev/lock`.
+- Standalone builds need `.next/static` and `public/` copied into the standalone folder;
+  `prepareStatic()` in `electron/main.cjs` and `extraResources` handle this.
+- `npmRebuild: false` is intentional: better-sqlite3 ships prebuilds for linux-x64,
+  win32-x64 and darwin-x64 that load under Electron's ABI (verified).
+
+---
+
+## 5. Documentation standard (keep this up)
+
+Every source file must carry:
+
+1. a **file header comment** — purpose, responsibilities, exports/props/contracts, key invariants;
+2. **inline comments** at non-obvious logic (auth gates, migrations, JSON parsing, vote toggles, CSP, a11y, responsive behavior);
+3. comments that explain **why**, not restate the code; never remove existing comments.
+
+This pass covered all 72 files under `src/` and `electron/` (commit `6cd80e0`).
+Keep the same standard for every new file. Workflow YAML has explanatory comments too.
+
+Additional knowledge base (read when relevant):
+
+- `~/.config/opencode/BOOK_NOTES_CODING_BOOKS.md` — notes from every PDF in
+  `~/Desktop/Coding and Math Books/` (all processed; do not re-read them).
+- Extracted book text: `~/Documents/Anthony/book_texts/`.
+- Book lessons applied here: least privilege + server-side validation, small idempotent
+  migrations + parameterized SQL, familiar mobile nav/short forms, spaced cumulative review,
+  Tufte's data-ink ratio, and “just enough” risk-driven architecture.
+
+---
+
+## 6. QA and evidence
+
+Reports and scripts live in `~/Desktop/ASEAN News Feed App/session-artifacts/`:
+
+- `QA_Report_2026-11-30_video_polls.md` — 12/12 browser checks for posting, polls and video embeds.
+- `QA_Report_2026-12-04_Electron_Desktop.md` — 8/8 desktop checks (including posting/voting with external domains blocked via CDP).
+- `electron-qa/electron_qa.py` — CDP-driven desktop QA script (reads dummy credentials from
+  `.secrets/` at runtime; never printed). Screenshots in `electron-qa/`.
+- `SESSION_PROGRESS_2026-12-04_electron.md` — desktop build handoff notes.
+
+Always re-run `npm run build` and the relevant browser/CDP QA after code changes.
+
+---
+
+## 7. Security notes
+
+- No secrets in git. `.env.local` (Firebase public web config) and `data/` are gitignored;
+  credentials in `session-artifacts/.secrets/` are mode 600 and never printed.
+- All SQL is parameterized; profile fields are whitelisted; no `dangerouslySetInnerHTML`.
+- CSP in `next.config.ts`: `default-src 'self'`, with `frame-src` for YouTube/Vimeo and
+  `media-src` for direct videos; `connect-src` allows only Firebase auth origins.
+- npm audit previously flagged high-severity advisories in unused Firebase packages
+  (Firestore/gRPC); the app imports only `firebase/app` and `firebase/auth`. Do not run
+  `npm audit fix --force` without review.
+- Client-asserted uid/email is the main trust boundary — see section 3.
+
+---
+
+## 8. Next steps / roadmap
+
+1. Deploy the website to a free host (Vercel recommended) — there is no public URL yet.
+2. Decide the two pending product questions: cross-platform approach (recommend PWA +
+   Capacitor + Tauri alongside Electron) and first monetisation model (recommend school licence).
+3. Tablet version: Capacitor (Android/iPadOS) or installable PWA; not an Electron installer.
+4. Optional: native Apple-Silicon macOS build once a darwin-arm64 SQLite prebuild is added.
+
+For cross-session continuity, see `~/Documents/Anthony/HANDOFF_TO_CODEX_2026-12-02.md`.
