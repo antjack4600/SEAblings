@@ -43,7 +43,7 @@ function serverScript() {
 
 function iconPath() {
   return isDev
-    ? path.join(__dirname, "..", "build", "icon.png")
+    ? path.join(__dirname, "icons", "icon.png")
     : path.join(process.resourcesPath || "", "icon.png");
 }
 
