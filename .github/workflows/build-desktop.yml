@@ -1,0 +1,47 @@
+name: Build desktop installers
+
+# Linux installers are built locally (AppImage + deb). Windows is built locally
+# too, but this workflow provides reproducible CI builds and is the only way to
+# produce macOS installers: electron-builder needs a macOS host for dmg/zip.
+# The macOS job targets x64 because the bundled better-sqlite3 prebuild ships
+# darwin-x64 only; Intel Macs run it natively, Apple Silicon via Rosetta.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "desktop-*"
+
+jobs:
+  mac:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --mac --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seablings-macos
+          path: |
+            dist-electron/*.dmg
+            dist-electron/*.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seablings-windows
+          path: dist-electron/*.exe

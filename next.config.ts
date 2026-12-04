@@ -8,6 +8,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Standalone output gives electron-builder a self-contained Node server to bundle
+  // alongside the built UI, so the desktop app runs without npm/node on the user's PC.
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   headers: async () => [

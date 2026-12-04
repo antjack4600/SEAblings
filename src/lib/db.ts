@@ -15,7 +15,11 @@ import fs from "fs";
 import type { Comment, Post, Suggestion, User } from "./types";
 import { FEED_TRANSLATIONS } from "./feedTranslations";
 
-const DB_PATH = path.join(process.cwd(), "data", "sea_blings.db");
+// In the Electron desktop build the main process sets SEABLINGS_DATA_DIR to a
+// writable per-user location (app.getPath('userData')); the browser/web build
+// keeps using the project's data/ folder as before.
+const DATA_DIR = process.env.SEABLINGS_DATA_DIR || path.join(process.cwd(), "data");
+const DB_PATH = path.join(DATA_DIR, "sea_blings.db");
 
 // Module-level singleton: the connection is opened once on the first getDb()
 // call and reused for the process lifetime (better-sqlite3 is synchronous).

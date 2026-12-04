@@ -8,6 +8,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 import { AuthProvider } from "@/app/providers/AuthProvider";
 import GlobalNav from "@/components/GlobalNav";
+import OfflineNotice from "@/components/OfflineNotice";
 
 // Note: Google Fonts (next/font/google) is unreachable in this environment —
 // replaced the Geist fonts with system fonts (v1). Re-add with next/font/local later.
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <AuthProvider>
+          <OfflineNotice />
           <GlobalNav />
           {children}
         </AuthProvider>
