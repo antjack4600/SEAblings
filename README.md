@@ -7,7 +7,7 @@ and can post text, video links and polls. The same code powers:
 - the **website** (Next.js, served locally at `http://localhost:3101` in dev), and
 - the **desktop app** (Electron, installable on Linux, Windows and macOS, with offline reading/posting/voting).
 
-- **Project folder:** `~/Desktop/ASEAN News Feed App/` — all project files stay here.
+- **Project folder:** `~/Documents/ASEAN News Feed App/` — all project files stay here.
 - **Git repo:** this `app/` directory; remote `https://github.com/antjack4600/SEAblings.git`, branch `main`.
 - **Design/security reviews:** done; see `session-artifacts/` at the project root for reports.
 
@@ -30,7 +30,7 @@ and can post text, video links and polls. The same code powers:
 ## 2. Run locally (website)
 
 ```bash
-cd "/home/anthony/Desktop/ASEAN News Feed App/app"
+cd "/home/anthony/Documents/ASEAN News Feed App/app"
 npm install
 npm run dev -- -p 3101      # the "--" is required for Next's port flag
 # open http://localhost:3101
@@ -205,7 +205,7 @@ Additional knowledge base (read when relevant):
 
 ## 6. QA and evidence
 
-Reports and scripts live in `~/Desktop/ASEAN News Feed App/session-artifacts/`:
+Reports and scripts live in `~/Documents/ASEAN News Feed App/session-artifacts/`:
 
 - `QA_Report_2026-11-30_video_polls.md` — 12/12 browser checks for posting, polls and video embeds.
 - `QA_Report_2026-12-04_Electron_Desktop.md` — 8/8 desktop checks (including posting/voting with external domains blocked via CDP).
