@@ -6,13 +6,12 @@
 // useLanguageStore() + LANGUAGES locale for date/number formatting in the carousel.
 "use client";
 import { useEffect, useState } from "react";
-import { getAuth, signOut } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/firebase";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 import { LANGUAGES } from "@/i18n/config";
 import { useAuth } from "@/app/providers/AuthProvider";
-import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import AuthForm from "@/components/AuthForm";
 import Footer from "@/components/Footer";
 import FeedCarousel from "@/components/FeedCarousel";
@@ -25,7 +24,7 @@ import PostComposer from "@/components/PostComposer";
 import AdminBar from "@/components/AdminBar";
 
 export default function FeedPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { role, isAdmin } = useRole();
   const { lang } = useLanguageStore();
   const m = t(lang);
@@ -39,7 +38,7 @@ export default function FeedPage() {
 
   async function onSignOut() {
     try {
-      await signOut(getAuth(getFirebaseApp()));
+      await signOut(getFirebaseAuth());
     } finally {
       window.location.replace("/");
     }
@@ -70,14 +69,23 @@ export default function FeedPage() {
     return () => controller.abort();
   }
 
+  // While Firebase restores a persisted session, show a neutral placeholder (not the
+  // sign-in form) so a signed-in user is not asked to sign in again on reload/restart.
+  if (authLoading) {
+    return (
+      <main className="min-h-full flex items-center justify-center px-4 py-12">
+        <p className="text-sm text-foreground/60" role="status" aria-live="polite">{m.loading}</p>
+      </main>
+    );
+  }
+
   // Auth gate: this early return replaces the whole feed with a localized sign-in form.
   if (!user) {
     return (
       <main className="min-h-full flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
-          <div className="flex items-center justify-between mb-6">
+          <div className="mb-6">
             <h1 className="text-2xl font-bold text-foreground">{m.signinTitle}</h1>
-            <LanguageSwitcher />
           </div>
           <p className="text-sm text-foreground/60 mb-6">{m.signinSubtitle}</p>
           <AuthForm title={m.signinTitle} />

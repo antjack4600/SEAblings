@@ -1,10 +1,9 @@
 // src/app/suggestions/page.tsx — public suggestion form; no sign-in required.
 // Submits a topic/video/poll idea plus country to /api/suggestions for Anthony to review
-// before anything reaches the feed. LanguageSwitcher provides the i18n UI, though the
-// form strings themselves are English-only. A hidden honeypot field blocks naive bots.
+// before anything reaches the feed. The global language/color buttons provide the i18n UI,
+// though the form strings themselves are English-only. A hidden honeypot field blocks naive bots.
 "use client";
 import { useState } from "react";
-import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import Footer from "@/components/Footer";
 
 const inputClass = "w-full rounded-md border border-border bg-card px-3 py-2 text-foreground";
@@ -76,7 +75,6 @@ export default function SuggestionsPage() {
             <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">Suggest a Story</h1>
           </div>
-          <LanguageSwitcher />
         </div>
         <p className="text-sm text-foreground/60 mb-4">
           Suggest a story, video, or poll idea for SEAblings Only. Pick the country and tell us what you have in mind.

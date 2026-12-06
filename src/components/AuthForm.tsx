@@ -1,7 +1,8 @@
 // src/components/AuthForm.tsx — Firebase email/password sign-in form with an
 // optional `title`. State is entirely local (email, password, sign-in/reset
 // messages, and two busy flags); labels/messages come from t(lang) via
-// useLanguageStore, while auth uses getAuth(getFirebaseApp()). Sign-up is a plain
+// useLanguageStore, while auth uses the shared getFirebaseAuth() (explicit local
+// persistence, so a session survives reloads/restarts). Sign-up is a plain
 // link, not a router navigation. Email is trimmed/lowercased and regex-checked
 // locally. Non-obvious: unverified users are let in with a reminder rather than
 // signed out, and password reset is a separate button inside the same form.
@@ -11,9 +12,8 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
-  getAuth,
 } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
+import { getFirebaseAuth } from "@/firebase";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 
@@ -48,7 +48,7 @@ export default function AuthForm({ title }: { title?: string }) {
     }
     setBusy(true);
     setMsg("");
-    const auth = getAuth(getFirebaseApp());
+    const auth = getFirebaseAuth();
     try {
       const cred = await signInWithEmailAndPassword(auth, emailNorm, password);
       // Let them in with a reminder; signing out here would strand the user.
@@ -77,7 +77,7 @@ export default function AuthForm({ title }: { title?: string }) {
     }
     setResetBusy(true);
     try {
-      const auth = getAuth(getFirebaseApp());
+      const auth = getFirebaseAuth();
       await sendPasswordResetEmail(auth, emailNorm);
       setResetMsg(m.resetSentMsg);
     } catch {

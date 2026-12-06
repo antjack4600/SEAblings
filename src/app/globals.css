@@ -618,3 +618,73 @@ button:focus-visible,
 /* A closed dialog must stay hidden even though it shares the sidebar class. */
 .feed-sidebar-drawer:not([open]) { display: none; }
 .feed-shell { justify-content: center; }
+
+/* -------------------------------------------------------------------------- */
+/* Fixed top-right language + color controls (visible on every page)           */
+/* -------------------------------------------------------------------------- */
+.lang-color-btns {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1000;
+}
+
+.lang-btn-wrap,
+.color-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+.lang-btn-wrap:hover,
+.color-btn:hover {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--card) 85%, var(--gold) 15%);
+}
+
+.lang-btn-flag {
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Transparent native select overlays the flag button for a fast, accessible picker. */
+.lang-btn-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 0;
+  background: transparent;
+}
+
+.color-btn-icon {
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .lang-color-btns {
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+}

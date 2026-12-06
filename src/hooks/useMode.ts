@@ -1,47 +1,76 @@
-// src/hooks/useMode.ts — appearance hook intentionally locked to dark mode.
-// Exposes the same { mode, setMode } shape as a real theme hook, but both the
-// initializer and setMode force "dark" and persist sea_blings_mode="dark".
-// Non-obvious: Mode still lists "light"/"system" for type compatibility with
-// callers, while apply() ignores its argument and always adds `dark` to <html>,
-// guaranteeing there is no white background anywhere in the app.
+// src/hooks/useMode.ts — appearance hook (dark default, user-toggleable).
+// Exposes { mode, setMode, toggleMode }. Mode is persisted to localStorage
+// (sea_blings_mode) and applied to <html> as the `dark` or `light` class so the
+// CSS token sets in globals.css take effect. Dark is the default for first-time
+// visitors; the color button can toggle to light and back. "system" resolves to
+// the OS preference when applied.
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type Mode = "dark" | "light" | "system";
 
 const STORAGE_KEY = "sea_blings_mode";
 
-// The argument is unused: dark is applied regardless of the requested mode.
-function apply(_mode?: Mode) {
+function resolveMode(mode: Mode): "dark" | "light" {
+  if (mode === "light") return "light";
+  if (mode === "dark") return "dark";
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches) {
+    return "light";
+  }
+  return "dark";
+}
+
+export function applyMode(mode: Mode) {
+  const resolved = resolveMode(mode);
   const root = document.documentElement;
-  root.classList.remove("light");
-  root.classList.add("dark");
+  root.classList.toggle("dark", resolved === "dark");
+  root.classList.toggle("light", resolved === "light");
+  root.style.colorScheme = resolved;
+}
+
+function readStoredMode(): Mode {
+  if (typeof window === "undefined") return "dark";
+  try {
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    if (v === "light" || v === "dark" || v === "system") return v;
+  } catch {
+    /* ignore */
+  }
+  return "dark";
 }
 
 export function useMode() {
   const [mode, setModeState] = useState<Mode>("dark");
 
   useEffect(() => {
-    // Force dark mode for the whole site (no white background).
-    try {
-      localStorage.setItem(STORAGE_KEY, "dark");
-    } catch {
-      /* ignore */
-    }
-    setModeState("dark");
-    apply("dark");
+    const stored = readStoredMode();
+    setModeState(stored);
+    applyMode(stored);
   }, []);
 
-  const setMode = (_next: Mode) => {
+  const setMode = useCallback((next: Mode) => {
     try {
-      // Persist the forced value so a reload cannot resurrect a light theme.
-      localStorage.setItem(STORAGE_KEY, "dark");
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
       /* ignore */
     }
-    setModeState("dark");
-    apply("dark");
-  };
+    setModeState(next);
+    applyMode(next);
+  }, []);
 
-  return { mode, setMode };
+  const toggleMode = useCallback(() => {
+    setModeState((prev) => {
+      const resolved = resolveMode(prev);
+      const next: Mode = resolved === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* ignore */
+      }
+      applyMode(next);
+      return next;
+    });
+  }, []);
+
+  return { mode, setMode, toggleMode };
 }

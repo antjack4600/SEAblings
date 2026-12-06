@@ -6,8 +6,8 @@
 // The feed is linked at /feed, but the real sign-in gate is implemented in feed/page.tsx.
 "use client";
 import { useEffect, useState } from "react";
-import { getAuth, signOut } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/firebase";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -19,14 +19,14 @@ import AppStoreBadges from "@/components/AppStoreBadges";
 import Footer from "@/components/Footer";
 
 export default function LandingPage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { lang } = useLanguageStore();
   const m = t(lang); // translated message bundle for the active language
   const [visualHeight, setVisualHeight] = useState<number | null>(null);
 
   async function onSignOut() {
     try {
-      await signOut(getAuth(getFirebaseApp()));
+      await signOut(getFirebaseAuth());
     } finally {
       // Full reload clears every client-side cache/state tied to the previous user.
       window.location.reload();
@@ -74,7 +74,6 @@ export default function LandingPage() {
             {m.landingTitle}
           </span>
         </div>
-        <LanguageSwitcher id="language-switcher" />
       </header>
 
       <section className="flex min-h-0 flex-1 justify-center">
@@ -111,9 +110,13 @@ export default function LandingPage() {
             Comments are open to members, and Anthony reviews each suggestion before a story
             goes live. The discussion continues across the region every day.
           </p>
-          {/* Auth-dependent swap: members get a feed shortcut, guests get the sign-in form. */}
+          {/* Auth-dependent swap: members get a feed shortcut, guests get the sign-in form.
+              While Firebase restores a persisted session, show a neutral placeholder so a
+              signed-in member is not shown the sign-in form again on reload/restart. */}
           <div className="enter-stagger delay-3 mt-5">
-            {user ? (
+            {loading ? (
+              <p className="text-center text-sm text-foreground/60" role="status" aria-live="polite">{m.loading}</p>
+            ) : user ? (
               <div className="text-center space-y-3">
                 <p className="text-foreground/80">You’re signed in.</p>
                 <a href="/feed" className="inline-block rounded-md bg-accent px-6 py-3 font-medium text-background hover:bg-accent/90">Open Feed</a>

@@ -9,6 +9,7 @@ import "./globals.css";
 import { AuthProvider } from "@/app/providers/AuthProvider";
 import GlobalNav from "@/components/GlobalNav";
 import OfflineNotice from "@/components/OfflineNotice";
+import LanguageColorButtons from "@/components/LanguageColorButtons";
 
 // Note: Google Fonts (next/font/google) is unreachable in this environment —
 // replaced the Geist fonts with system fonts (v1). Re-add with next/font/local later.
@@ -55,11 +56,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // children is the active route's segment (page plus any nested layout), wrapped in the auth shell.
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased dark" suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <OfflineNotice />
           <GlobalNav />
+          <LanguageColorButtons />
           {children}
         </AuthProvider>
       </body>

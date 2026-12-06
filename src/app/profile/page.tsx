@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import { LANGUAGES } from "@/lib/languages";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
-import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { useAuth } from "@/app/providers/AuthProvider";
 import Footer from "@/components/Footer";
 
@@ -162,7 +161,6 @@ export default function ProfilePage() {
             <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">{m.profileTitle}</h1>
           </div>
-          <LanguageSwitcher />
         </div>
         {user ? (
           <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">

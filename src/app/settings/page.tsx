@@ -1,28 +1,23 @@
 // src/app/settings/page.tsx — Settings: dark mode, language, change password, delete account.
 // Account controls are for signed-in members: the password/delete block is gated on useAuth().
-// Language comes from the i18n store (LanguageSwitcher + t()), appearance from useMode().
+// Language comes from the i18n store (t()) and appearance from useMode().
 // Password, sign-out and deletion call Firebase auth directly; deletion redirects to the
 // legacy /sign-in stub, sign-out returns to "/". No feed dependency here.
 "use client";
 import { useState } from "react";
-import { deleteUser, getAuth, signOut, updatePassword } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
-import { useMode, type Mode } from "@/hooks/useMode";
+import { deleteUser, signOut, updatePassword } from "firebase/auth";
+import { getFirebaseAuth } from "@/firebase";
+import { useMode } from "@/hooks/useMode";
 import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
-import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { useAuth } from "@/app/providers/AuthProvider";
 import Footer from "@/components/Footer";
-
-const options: Array<{ value: Mode; labelKey: "optLight" | "optDark" | "optSystem" }> = [
-  { value: "dark", labelKey: "optDark" },
-];
 
 const inputClass =
   "w-full rounded-md border border-border bg-background px-3 py-2 text-foreground";
 
 export default function SettingsPage() {
-  const { mode, setMode } = useMode();
+  const { mode, toggleMode } = useMode();
   const { lang } = useLanguageStore();
   const { user } = useAuth();
   const m = t(lang);
@@ -47,7 +42,7 @@ export default function SettingsPage() {
     }
     setPwBusy(true);
     try {
-      const auth = getAuth(getFirebaseApp());
+      const auth = getFirebaseAuth();
       await updatePassword(auth.currentUser!, np);
       setPwMsg(m.passwordSavedMsg);
       setCur("");
@@ -63,7 +58,7 @@ export default function SettingsPage() {
   async function signOutAccount() {
     // Full page replace to "/" clears cached client state tied to the previous user.
     try {
-      await signOut(getAuth(getFirebaseApp()));
+      await signOut(getFirebaseAuth());
     } finally {
       window.location.replace("/");
     }
@@ -74,7 +69,7 @@ export default function SettingsPage() {
     if (!window.confirm(m.deleteAccountConfirmMsg)) return;
     setDelBusy(true);
     try {
-      const auth = getAuth(getFirebaseApp());
+      const auth = getFirebaseAuth();
       await deleteUser(auth.currentUser!);
       window.location.href = "/sign-in";
     } catch {
@@ -91,15 +86,23 @@ export default function SettingsPage() {
             <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">{m.settingsTitle}</h1>
           </div>
-          <LanguageSwitcher />
         </div>
         <p className="text-sm text-foreground/60">{m.settingsDesc}</p>
         <p className="mt-6 text-sm leading-relaxed text-foreground/60">
-          Choose your language with the switcher above; it applies across the site and to your account. Dark mode is always on.
+          Choose your language with the top-right language button (or the switcher above); it applies across the site. Use the top-right color button to switch between dark and light appearance.
         </p>
-        <p className="mt-6 text-sm text-foreground/70">
-          {m.darkModeLabel}: <span className="text-foreground">Dark (always on)</span>
-        </p>
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <p className="text-sm text-foreground/70">
+            {m.darkModeLabel}: <span className="text-foreground">{mode === "light" ? "Light" : "Dark"}</span>
+          </p>
+          <button
+            type="button"
+            onClick={toggleMode}
+            className="rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/10"
+          >
+            {mode === "light" ? "Switch to dark" : "Switch to light"}
+          </button>
+        </div>
         {/* Guest view: display/language only; password and deletion require sign-in. */}
         {user && (
           <div className="space-y-4">

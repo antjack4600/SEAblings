@@ -10,9 +10,8 @@ import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signOut,
-  getAuth,
 } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
+import { getFirebaseAuth } from "@/firebase";
 import { LANGUAGES } from "@/i18n/config";
 import Footer from "@/components/Footer";
 import ShaderBackground from "@/components/ShaderBackground";
@@ -79,7 +78,7 @@ export default function SignUpPage() {
         setBusy(false);
         return;
       }
-      const auth = getAuth(getFirebaseApp());
+      const auth = getFirebaseAuth();
       // Firebase owns the credential; the verification email is sent immediately after.
       const cred = await createUserWithEmailAndPassword(auth, emailNorm, password);
       try {

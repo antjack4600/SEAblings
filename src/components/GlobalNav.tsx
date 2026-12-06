@@ -7,8 +7,8 @@
 // the nav landmarks carry accessible names.
 "use client";
 import Link from "next/link";
-import { getAuth, signOut } from "firebase/auth";
-import { getFirebaseApp } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/firebase";
 import { useAuth } from "@/app/providers/AuthProvider";
 
 export default function GlobalNav() {
@@ -16,7 +16,7 @@ export default function GlobalNav() {
 
   async function handleLogout() {
     try {
-      await signOut(getAuth(getFirebaseApp()));
+      await signOut(getFirebaseAuth());
     } catch {
       /* ignore */
     }
@@ -27,8 +27,9 @@ export default function GlobalNav() {
   // Desktop links use hidden sm:flex; below sm the fixed bottom nav takes over.
   return (
     <>
-      {/* Top bar: visible on all sizes, but on mobile we keep it compact */}
-      <div className="relative z-30 flex items-center justify-between px-4 py-3 border-b border-border/50">
+      {/* Top bar: visible on all sizes, but on mobile we keep it compact.
+          Right padding reserves space for the fixed language/color buttons (top-right). */}
+      <div className="relative z-30 flex items-center justify-between px-4 py-3 pr-[108px] border-b border-border/50">
         <Link href="/" className="flex items-center gap-2" aria-label="Go to home">
           <img src="/SEAb lings_Only_logo.svg" alt="SEAblings Only home" width={36} height={36} className="h-9 w-9 rounded-md object-cover" />
         </Link>
