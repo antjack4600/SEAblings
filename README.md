@@ -126,7 +126,7 @@ Installers produced locally and in CI:
 | OS | File | How produced |
 |---|---|---|
 | Linux | `dist-electron/SEAblings Only-0.1.0.AppImage`, `seablings-word_0.1.0_amd64.deb` | Local `npm run electron:build:linux` |
-| Linux (Desktop copy) | `~/Desktop/SEAblings Only.AppImage` + `~/Desktop/SEAblings Only.desktop` | Copied there so the app itself is on the Desktop; launcher uses the ship-only icon |
+| Linux (Desktop entry) | `~/Desktop/SEAblings Only.desktop` → `app/dist-electron/SEAblings Only-0.1.0.AppImage` | The single Desktop icon; ship-only logo; no duplicate AppImage on the Desktop |
 | Windows | `dist-electron/ci/seablings-windows/SEAblings Only Setup 0.1.0.exe` | GitHub Actions (Windows runner) |
 | macOS | `dist-electron/ci/seablings-macos/*.dmg`, `*.zip` (x64) | GitHub Actions (macOS runner) |
 
