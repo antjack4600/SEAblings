@@ -78,23 +78,23 @@ export default function GlobalNav() {
       </div>
       {/* Bottom nav: mobile only (familiar feed-app pattern) */}
       <nav aria-label="Primary" className="sm:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 backdrop-blur-sm">
-        <div className="flex items-center justify-around py-2">
-          <Link href="/" className="flex flex-col items-center gap-0.5 px-3 py-1 text-xs text-foreground/80 hover:text-foreground">
+        <div className="flex items-center justify-around py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <Link href="/" className="flex min-h-[44px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs text-foreground/85 hover:text-foreground">
             <span className="text-lg leading-none" aria-hidden="true">⌂</span>
             <span>Home</span>
           </Link>
-          <Link href="/feed" className="flex flex-col items-center gap-0.5 px-3 py-1 text-xs text-foreground/80 hover:text-foreground">
+          <Link href="/feed" className="flex min-h-[44px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs text-foreground/85 hover:text-foreground">
             <span className="text-lg leading-none" aria-hidden="true">📰</span>
             <span>Feed</span>
           </Link>
-          <Link href="/profile" className="flex flex-col items-center gap-0.5 px-3 py-1 text-xs text-foreground/80 hover:text-foreground">
+          <Link href="/profile" className="flex min-h-[44px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-3 py-1 text-xs text-foreground/85 hover:text-foreground">
             <span className="text-lg leading-none" aria-hidden="true">👤</span>
             <span>Profile</span>
           </Link>
         </div>
       </nav>
       {/* Spacer so content isn't hidden behind bottom nav on mobile */}
-      <div className="sm:hidden h-16" aria-hidden="true" />
+      <div className="sm:hidden h-20" aria-hidden="true" />
     </>
   );
 }

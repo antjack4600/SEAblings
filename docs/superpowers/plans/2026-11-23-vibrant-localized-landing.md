@@ -34,14 +34,14 @@
 **Files:**
 - Modify: `src/i18n/store.ts`
 - Modify: `src/i18n/translations.ts`
-- Test: `session-artifacts/check_language_store.mjs`
+- Test: `session-artifacts/scripts/check_language_store.mjs`
 
 **Interfaces:**
 - Consumes: `LANGUAGES` from `src/i18n/config.ts`; `MESSAGES`, `getMessages` in `translations.ts`.
 - Produces: `useLanguageStore(): { lang: string; setLanguage(code: string): void }` backed by `useSyncExternalStore`; `getMessages(code)` resolves all 17 codes; `Messages` gains the keys `languageCount`, `aseanLabel`, `feedTitle`, `feedEmpty`, `feedOriginal`, `termsLink`, `privacyLink`, `legalDisclaimer`, `legalIntro`.
 
-- [ ] **Step 1: Write the failing test** — create `session-artifacts/check_language_store.mjs` that imports the compiled store logic via a tiny tsx runner or asserts through the Next dev server: switching language once must change text in two independent components on the same page, and `getMessages("tet")` must not equal English for at least one existing key. Assert `Object.keys(MESSAGES)` contains all 17 codes.
-- [ ] **Step 2: Run it to verify it fails** — `NODE_PATH="$PWD/node_modules" node ../session-artifacts/check_language_store.mjs`; expect FAIL on the two-component assertion and on `tet`.
+- [ ] **Step 1: Write the failing test** — create `session-artifacts/scripts/check_language_store.mjs` that imports the compiled store logic via a tiny tsx runner or asserts through the Next dev server: switching language once must change text in two independent components on the same page, and `getMessages("tet")` must not equal English for at least one existing key. Assert `Object.keys(MESSAGES)` contains all 17 codes.
+- [ ] **Step 2: Run it to verify it fails** — `NODE_PATH="$PWD/node_modules" node ../session-artifacts/scripts/check_language_store.mjs`; expect FAIL on the two-component assertion and on `tet`.
 - [ ] **Step 3: Implement the store and catalog gaps** — module-level `listeners: Set<() => void>`, `subscribe`, `getSnapshot` reading `localStorage` validated by `LANGUAGES`; `setLanguage` writes storage, sets `<html lang>`, notifies listeners. Add the 9 new `Messages` keys to the English catalog and to every other catalog (may use existing endonym/localized wording). Author a full `tet` catalog in `MESSAGES`.
 - [ ] **Step 4: Run the test and `npx tsc --noEmit`** — expect PASS for the store test and no type errors.
 - [ ] **Step 5: Commit** — `git commit -m "feat: make language switching global across all components"`
@@ -51,7 +51,7 @@
 **Files:**
 - Create: `src/i18n/legal.ts`, `src/app/terms/page.tsx`, `src/app/terms/layout.tsx`
 - Modify: `src/app/privacy-policy/page.tsx`, `src/components/Footer.tsx`, `src/app/sitemap.ts`, `src/app/llms.txt/route.ts`
-- Test: `session-artifacts/check_legal_i18n.mjs`
+- Test: `session-artifacts/scripts/check_legal_i18n.mjs`
 
 **Interfaces:**
 - Consumes: `useLanguageStore`, `t(lang)`.
@@ -69,7 +69,7 @@
 **Files:**
 - Modify: `src/lib/db.ts`, `src/lib/types.ts`, `src/app/api/feed/route.ts`
 - Create: `src/lib/feedTranslations.ts`
-- Test: `session-artifacts/check_feed_api.mjs`
+- Test: `session-artifacts/scripts/check_feed_api.mjs`
 
 **Interfaces:**
 - Consumes: existing `Post` type and `getDb()`.
@@ -86,7 +86,7 @@
 
 **Files:**
 - Modify: `src/app/feed/page.tsx`, `src/components/PostCard.tsx`
-- Test: `session-artifacts/check_feed_view.mjs`
+- Test: `session-artifacts/scripts/check_feed_view.mjs`
 
 **Interfaces:**
 - Consumes: `useAuth`, `useLanguageStore`, `/api/feed?lang=`, `PostCard`.
@@ -102,7 +102,7 @@
 
 **Files:**
 - Modify: `src/components/ShaderBackground.tsx`, `src/app/globals.css`
-- Test: `session-artifacts/check_visual_layer.mjs`
+- Test: `session-artifacts/scripts/check_visual_layer.mjs`
 
 **Interfaces:**
 - Consumes: none.
@@ -119,7 +119,7 @@
 **Files:**
 - Create: `src/components/AseanFlags.tsx`
 - Modify: `src/app/page.tsx`, `src/i18n/LanguageSwitcher.tsx`, `src/app/globals.css`
-- Test: `session-artifacts/check_vibrant_localized.js`
+- Test: `session-artifacts/scripts/check_vibrant_localized.js`
 
 **Interfaces:**
 - Consumes: `LANGUAGES`, `getLegal`, `useLanguageStore`, `.landing-logo`, `ShaderBackground`.
@@ -134,7 +134,7 @@
 ### Task 7: Full verification gate
 
 **Files:**
-- Test only: all `session-artifacts/check_*.mjs` and existing `tests/test_mobile.py`.
+- Test only: all `session-artifacts/scripts/check_*.mjs` and existing `tests/test_mobile.py`.
 
 - [ ] **Step 1: Run `npx tsc --noEmit` and production build** with `NEXT_PUBLIC_SITE_URL=http://localhost:3100`.
 - [ ] **Step 2: Restart `:3100` and run every browser check** — single-screen, about copy, sign-in smoke, language store, legal, feed API, feed view, visual layer, vibrant landing.

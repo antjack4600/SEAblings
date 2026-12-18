@@ -54,7 +54,7 @@
 - [ ] Serve dev, sign in, land on `/feed`: check console for errors, verify feed renders, stories row present, floating logo visible, hover lift still works.
 - [ ] Language switch en→vi: verify everything (title, stories, every card) flips together.
 - [ ] Commit any fixes found.
-- [ ] Save a screenshot of the feed to `session-artifacts/qa_feed_pop_2026-11-24.png`.
+- [ ] Save a screenshot of the feed to `session-artifacts/screenshots/qa_feed_pop_2026-11-24.png`.
 
 ---
 

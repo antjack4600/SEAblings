@@ -253,8 +253,9 @@ export function listProfilesForAdmin(): Array<{ uid: string; email: string | nul
 export function deleteAccountByUid(uid: string): void {
   const d = getDb();
   // Remove dependent rows before the parent identity rows to avoid leaving
-  // orphaned comments/profiles that reference a deleted user.
+  // orphaned comments/profiles/friends that reference a deleted user.
   d.prepare("DELETE FROM comments WHERE user_id = ?").run(uid);
+  d.prepare("DELETE FROM friends WHERE liker_uid = ? OR liked_uid = ?").run(uid, uid);
   d.prepare("DELETE FROM profiles WHERE uid = ?").run(uid);
   d.prepare("DELETE FROM users WHERE uid = ?").run(uid);
 }

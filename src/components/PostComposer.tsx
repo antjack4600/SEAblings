@@ -39,12 +39,12 @@ export default function PostComposer({ onPosted }: Props) {
       const pollOptions = kind === "poll"
         ? pollText.split(/\n|,/).map((s) => s.trim()).filter(Boolean)
         : undefined;
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch("/api/posts", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify({
-          uid: user.uid,
-          email: user.email,
           kind,
           title: title || undefined,
           body: body || undefined,

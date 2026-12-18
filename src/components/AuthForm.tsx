@@ -18,7 +18,7 @@ import { t } from "@/i18n/t";
 import { useLanguageStore } from "@/i18n/store";
 
 const inputClass =
-  "w-full rounded-md border border-border bg-card px-3 py-2 text-foreground placeholder:text-foreground/40";
+  "w-full rounded-md border border-border bg-card px-3 py-2 text-foreground placeholder:text-foreground/55";
 // Intentionally permissive: catches empty/malformed input before calling Firebase.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

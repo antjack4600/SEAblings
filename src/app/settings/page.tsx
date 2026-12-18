@@ -1,11 +1,10 @@
 // src/app/settings/page.tsx — Settings: dark mode, language, change password, delete account.
 // Account controls are for signed-in members: the password/delete block is gated on useAuth().
-// Language comes from the i18n store (t()) and appearance from useMode().
-// Password, sign-out and deletion call Firebase auth directly; deletion redirects to the
-// legacy /sign-in stub, sign-out returns to "/". No feed dependency here.
+// Password change reauthenticates with the current password. Deletion calls the server
+// (verified token) to remove DB data, then deletes the Firebase auth user.
 "use client";
 import { useState } from "react";
-import { deleteUser, signOut, updatePassword } from "firebase/auth";
+import { deleteUser, EmailAuthProvider, reauthenticateWithCredential, signOut, updatePassword } from "firebase/auth";
 import { getFirebaseAuth } from "@/firebase";
 import { useMode } from "@/hooks/useMode";
 import { t } from "@/i18n/t";
@@ -30,8 +29,12 @@ export default function SettingsPage() {
   const [delBusy, setDelBusy] = useState(false);
 
   async function changePassword() {
-    // Firebase updatePassword on the current user; re-authentication is not enforced here.
+    // Reauthenticate with the current password before changing it.
     setPwMsg("");
+    if (!cur) {
+      setPwMsg(m.errorMsg);
+      return;
+    }
     if (np.length < 6) {
       setPwMsg(m.passwordTooShortMsg);
       return;
@@ -43,7 +46,11 @@ export default function SettingsPage() {
     setPwBusy(true);
     try {
       const auth = getFirebaseAuth();
-      await updatePassword(auth.currentUser!, np);
+      const current = auth.currentUser;
+      if (!current || !current.email) throw new Error("no-user");
+      const cred = EmailAuthProvider.credential(current.email, cur);
+      await reauthenticateWithCredential(current, cred);
+      await updatePassword(current, np);
       setPwMsg(m.passwordSavedMsg);
       setCur("");
       setNp("");
@@ -56,7 +63,6 @@ export default function SettingsPage() {
   }
 
   async function signOutAccount() {
-    // Full page replace to "/" clears cached client state tied to the previous user.
     try {
       await signOut(getFirebaseAuth());
     } finally {
@@ -65,12 +71,25 @@ export default function SettingsPage() {
   }
 
   async function deleteAccount() {
-    // Irreversible: confirm() first, then deleteUser() and redirect to /sign-in.
+    // Confirm, then delete server-side data (verified token), then delete the Firebase user.
     if (!window.confirm(m.deleteAccountConfirmMsg)) return;
     setDelBusy(true);
+    setDelMsg("");
     try {
       const auth = getFirebaseAuth();
-      await deleteUser(auth.currentUser!);
+      const current = auth.currentUser;
+      if (!current) throw new Error("no-user");
+      const token = await current.getIdToken();
+      const res = await fetch(`/api/accounts/${encodeURIComponent(current.uid)}`, {
+        method: "DELETE",
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        setDelMsg(m.errorMsg);
+        setDelBusy(false);
+        return;
+      }
+      await deleteUser(current);
       window.location.href = "/sign-in";
     } catch {
       setDelBusy(false);
@@ -83,7 +102,7 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-md space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
+            <img src="/SEAb lings_Only_logo.svg" alt="" aria-hidden="true" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">{m.settingsTitle}</h1>
           </div>
         </div>
@@ -103,7 +122,6 @@ export default function SettingsPage() {
             {mode === "light" ? "Switch to dark" : "Switch to light"}
           </button>
         </div>
-        {/* Guest view: display/language only; password and deletion require sign-in. */}
         {user && (
           <div className="space-y-4">
             <p className="mt-6 text-sm leading-relaxed text-foreground/60">
@@ -175,7 +193,7 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
-        <p className="mt-6 text-xs text-foreground/40">
+        <p className="mt-6 text-xs text-foreground/55">
           Edit your profile (country, language, bio) on the Profile page.
         </p>
         <Footer />

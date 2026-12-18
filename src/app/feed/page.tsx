@@ -140,7 +140,7 @@ export default function FeedPage() {
       </main>
       {/* Floating logo — a gentle bob like the landing page, sitting near the top right. */}
       <div className="feed-floating" aria-hidden="true">
-        <img src="/SEAb lings_Only_logo.svg" alt="" width={96} height={96} className="logo-float feed-logo" />
+        <img src="/SEAb lings_Only_logo.svg" alt="" aria-hidden="true" width={96} height={96} className="logo-float feed-logo" />
       </div>
     </>
   );

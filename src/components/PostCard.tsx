@@ -5,7 +5,7 @@
 // YouTube/Vimeo URLs become iframes (other URLs stay native <video>/<img>), and
 // votes are Record<optionIndex, uid[]> with a single-choice-per-user toggle whose
 // result is taken wholesale from the API response rather than merged locally.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Post } from "@/lib/types";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { LANGUAGES } from "@/i18n/config";
@@ -94,6 +94,15 @@ export default function PostCard({
   // Seed only from a well-formed object; legacy/array vote data starts empty
   // rather than crashing the option counts below.
   const [pollVotes, setPollVotes] = useState<Record<string, string[]>>(post.poll_votes && typeof post.poll_votes === "object" && !Array.isArray(post.poll_votes) ? post.poll_votes : {});
+  const [mediaConsent, setMediaConsent] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      try { const v = JSON.parse(localStorage.getItem("sea_blings_consent") || "null"); setMediaConsent(!!v?.media && !!v?.decided); } catch { setMediaConsent(false); }
+    };
+    read();
+    window.addEventListener("sea-consent-change", read);
+    return () => window.removeEventListener("sea-consent-change", read);
+  }, []);
   const avatar = (user?.displayName || user?.email || "?").trim()[0]?.toUpperCase() || "?";
   const mediaUrl: string | undefined = post.media_url ?? undefined;
 
@@ -103,10 +112,12 @@ export default function PostCard({
   const castVote = async (optionIndex: number) => {
     if (!user) return;
     try {
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch(`/api/posts/${post.id}/vote`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ uid: user.uid, optionIndex }),
+        headers,
+        body: JSON.stringify({ optionIndex }),
       });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.votes && typeof j.votes === "object") setPollVotes(j.votes as Record<string, string[]>);
@@ -129,12 +140,15 @@ export default function PostCard({
             // anything unrecognized falls back to a native <video> element.
             (() => {
               const ytId = getYouTubeId(mediaUrl);
-              if (ytId) {
-                return <iframe className="feed-media-video" src={`https://www.youtube.com/embed/${ytId}`} title={post.title ?? "Video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
-              }
               const vimeoId = getVimeoId(mediaUrl);
+              if ((ytId || vimeoId) && !mediaConsent) {
+                return <div className="feed-media-video flex items-center justify-center p-4 text-sm text-foreground/70" style={{ minHeight: "240px", border: "1px solid var(--line)" }}>Third-party video blocked until you allow media in cookie preferences. <button type="button" className="ml-2 underline text-gold" onClick={() => { try { localStorage.setItem("sea_blings_consent", JSON.stringify({necessary:true,media:true,decided:true})); window.dispatchEvent(new Event("sea-consent-change")); } catch {} }}>Allow media</button></div>;
+              }
+              if (ytId) {
+                return <iframe className="feed-media-video" src={`https://www.youtube-nocookie.com/embed/${ytId}`} title={post.title ?? "Video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
+              }
               if (vimeoId) {
-                return <iframe className="feed-media-video" src={`https://player.vimeo.com/video/${vimeoId}`} title={post.title ?? "Video"} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
+                return <iframe className="feed-media-video" src={`https://player.vimeo.com/video/${vimeoId}?dnt=1`} title={post.title ?? "Video"} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen style={{ width: "100%", minHeight: "240px", border: 0 }} />;
               }
               return <video controls className="feed-media-video" src={mediaUrl} />;
             })()

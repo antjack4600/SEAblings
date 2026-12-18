@@ -21,10 +21,13 @@ export default function LikeButton({ targetUid: targetUidProp }: { targetUid?: s
   useEffect(() => {
     // Check initial like status
     if (targetUid && user?.uid) {
-      fetch(`/api/friends?uid1=${encodeURIComponent(user.uid)}&uid2=${encodeURIComponent(targetUid)}`)
-        .then((r) => r.json())
-        .then((d) => setIsLiked(d.isFriend))
-        .catch(() => setIsLiked(false));
+      import("@/lib/clientAuth").then(async ({ authHeaders }) => {
+        const headers = await authHeaders();
+        fetch(`/api/friends?uid1=${encodeURIComponent(user.uid)}&uid2=${encodeURIComponent(targetUid)}`, { headers })
+          .then((r) => r.json())
+          .then((d) => setIsLiked(!!d.isFriend))
+          .catch(() => setIsLiked(false));
+      }).catch(() => setIsLiked(false));
     }
   }, [targetUid, user?.uid]);
 
@@ -32,14 +35,16 @@ export default function LikeButton({ targetUid: targetUidProp }: { targetUid?: s
     if (!user?.uid || !targetUid || busy) return;
     setBusy(true);
     try {
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch("/api/friends", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ likerUid: user.uid, likedUid: targetUid }),
+        headers,
+        body: JSON.stringify({ likedUid: targetUid }),
       });
       const d = await res.json();
-      // The POST is a toggle; use the resulting mutual state from the server.
-      setIsLiked(d.isMutual);
+      // The POST is a toggle; use the resulting state from the server.
+      if (res.ok) setIsLiked(!!d.isMutual || !!d.ok);
     } catch {
       // ignored
     } finally {

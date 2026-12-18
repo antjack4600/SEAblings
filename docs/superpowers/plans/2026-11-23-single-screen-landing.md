@@ -32,15 +32,15 @@
 **Files:**
 - Modify: `src/app/page.tsx`
 - Modify: `src/app/globals.css`
-- Create: `session-artifacts/check_single_screen.js` (outside the git repo, inside the project folder)
+- Create: `session-artifacts/scripts/check_single_screen.js` (outside the git repo, inside the project folder)
 
 **Interfaces:**
 - Consumes: existing `AuthForm`, `LanguageSwitcher`, `ShaderBackground`, `AppStoreBadges`, `Footer`, `t(lang)` and `useAuth()`.
 - Produces: `/` with `scrollHeight <= innerHeight` at the three target viewports.
 
-- [ ] **Step 1: Write the browser check** in `session-artifacts/check_single_screen.js`: launch headless Chromium, visit `http://localhost:3100/`, for each of 1365×900, 390×844, 375×667 assert `document.documentElement.scrollHeight <= window.innerHeight + 1`, `document.documentElement.scrollWidth <= window.innerWidth + 1`, a visible `form` with email/password inputs and a submit button, and zero console error messages. Also assert the invalid-email message after submitting `not-an-email` + a password.
+- [ ] **Step 1: Write the browser check** in `session-artifacts/scripts/check_single_screen.js`: launch headless Chromium, visit `http://localhost:3100/`, for each of 1365×900, 390×844, 375×667 assert `document.documentElement.scrollHeight <= window.innerHeight + 1`, `document.documentElement.scrollWidth <= window.innerWidth + 1`, a visible `form` with email/password inputs and a submit button, and zero console error messages. Also assert the invalid-email message after submitting `not-an-email` + a password.
 
-- [ ] **Step 2: Run it against the current page** with `cd "/home/anthony/Desktop/ASEAN News Feed App/app" && NODE_PATH="$PWD/node_modules" node "../session-artifacts/check_single_screen.js"`. Expected: FAIL on the scroll assertion at all three viewports.
+- [ ] **Step 2: Run it against the current page** with `cd "/home/anthony/Desktop/ASEAN News Feed App/app" && NODE_PATH="$PWD/node_modules" node "../session-artifacts/scripts/check_single_screen.js"`. Expected: FAIL on the scroll assertion at all three viewports.
 
 - [ ] **Step 3: Rewrite `src/app/page.tsx`** as a `main` with `h-dvh overflow-hidden` and three regions: (a) compact header with a ≤56px logo, site name and `LanguageSwitcher`; (b) centered card with `h1`, `m.landingTagline`, one short mission line, and `AuthForm`; (c) compact footer link row with the existing internal links plus `AppStoreBadges`, hidden at short heights via a CSS utility. Keep the skip link, `ShaderBackground`, reduced-motion classes, and the `/feed` redirect effect unchanged. Remove the seven long paragraphs.
 
@@ -48,7 +48,7 @@
 
 - [ ] **Step 5: Rebuild and restart prod**: `npx tsc --noEmit`, `NEXT_PUBLIC_SITE_URL=http://localhost:3100 npm run build`, kill the old `:3100` server and start `npx next start -p 3100`.
 
-- [ ] **Step 6: Run the browser check again.** Expected: PASS at all three viewports with zero console errors. Save a screenshot to `session-artifacts/seablings_login_single_screen.png`.
+- [ ] **Step 6: Run the browser check again.** Expected: PASS at all three viewports with zero console errors. Save a screenshot to `session-artifacts/screenshots/seablings_login_single_screen.png`.
 
 - [ ] **Step 7: Commit** `src/app/page.tsx`, `src/app/globals.css`, the spec/plan docs and the verification script.
 
@@ -92,13 +92,13 @@ min_words = 150
 ### Task 4: Full verification and push
 
 **Files:**
-- Test: `session-artifacts/check_single_screen.js` (from Task 1)
+- Test: `session-artifacts/scripts/check_single_screen.js` (from Task 1)
 
 **Interfaces:**
 - Consumes: all prior tasks, running prod server on `:3100`.
 - Produces: verified, pushed `main`.
 
-- [ ] **Step 1: Run gates**: `npx tsc --noEmit`, `NEXT_PUBLIC_SITE_URL=http://localhost:3100 npm run build`, `.venv/bin/python tests/test_mobile.py`, `node ../session-artifacts/check_single_screen.js`. All must pass.
+- [ ] **Step 1: Run gates**: `npx tsc --noEmit`, `NEXT_PUBLIC_SITE_URL=http://localhost:3100 npm run build`, `.venv/bin/python tests/test_mobile.py`, `node ../session-artifacts/scripts/check_single_screen.js`. All must pass.
 
 - [ ] **Step 2: Run audit**: `squirrel audit http://localhost:3100 --format llm --level quick --refresh`. Expected: 0 failed, score near 93. Record the exact score and any new warnings.
 

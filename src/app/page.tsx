@@ -49,23 +49,16 @@ export default function LandingPage() {
 
   return (
     <main
-      id="main-content"
       style={visualHeight !== null ? { height: `${visualHeight}px` } : undefined}
       className="relative z-10 flex h-dvh flex-col overflow-x-hidden overflow-y-auto px-4 py-3 sm:px-6 sm:py-5"
     >
-      <a
-        href="#main-content"
-        className="sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-card focus:px-2 focus:py-1 focus:text-sm focus:text-foreground"
-      >
-        {m.skipToMain}
-      </a>
       <ShaderBackground />
 
       <header className="flex shrink-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <img
             src="/SEAb lings_Only_logo.svg"
-            alt=""
+            alt="" aria-hidden="true"
             width={32}
             height={32}
             className="h-8 w-8 shrink-0 rounded-md object-cover"
@@ -80,7 +73,7 @@ export default function LandingPage() {
         <div className="my-auto w-full max-w-md rounded-xl border border-border bg-card/75 p-4 shadow-xl backdrop-blur-sm sm:p-6">
           <img
             src="/SEAb lings_Only_logo.svg"
-            alt=""
+            alt="" aria-hidden="true"
             width={84}
             height={84}
             className="landing-logo logo-float mx-auto mb-2 h-[60px] w-[60px] rounded-xl object-cover sm:h-[84px] sm:w-[84px]"

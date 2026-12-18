@@ -208,11 +208,12 @@ Additional knowledge base (read when relevant):
 
 Reports and scripts live in `~/Documents/ASEAN News Feed App/session-artifacts/`:
 
-- `QA_Report_2026-11-30_video_polls.md` — 12/12 browser checks for posting, polls and video embeds.
-- `QA_Report_2026-12-04_Electron_Desktop.md` — 8/8 desktop checks (including posting/voting with external domains blocked via CDP).
+- `qa-reports/QA_Report_2026-11-30_video_polls.md` — 12/12 browser checks for posting, polls and video embeds.
+- `qa-reports/QA_Report_2026-12-04_Electron_Desktop.md` — 8/8 desktop checks (including posting/voting with external domains blocked via CDP).
 - `electron-qa/electron_qa.py` — CDP-driven desktop QA script (reads dummy credentials from
   `.secrets/` at runtime; never printed). Screenshots in `electron-qa/`.
-- `SESSION_PROGRESS_2026-12-04_electron.md` — desktop build handoff notes.
+- `session-notes/SESSION_PROGRESS_2026-12-04_electron.md` — desktop build handoff notes.
+- One-off QA scripts live in `scripts/`; screenshots and evidence in `screenshots/`, `web-qa/` and `electron-qa/`.
 
 Always re-run `npm run build` and the relevant browser/CDP QA after code changes.
 

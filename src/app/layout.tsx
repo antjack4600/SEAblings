@@ -10,6 +10,7 @@ import { AuthProvider } from "@/app/providers/AuthProvider";
 import GlobalNav from "@/components/GlobalNav";
 import OfflineNotice from "@/components/OfflineNotice";
 import LanguageColorButtons from "@/components/LanguageColorButtons";
+import ConsentBanner from "@/components/ConsentBanner";
 
 // Note: Google Fonts (next/font/google) is unreachable in this environment —
 // replaced the Geist fonts with system fonts (v1). Re-add with next/font/local later.
@@ -59,10 +60,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased dark" suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[3000] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-background">Skip to content</a>
           <OfflineNotice />
           <GlobalNav />
           <LanguageColorButtons />
-          {children}
+          <div id="main-content" className="flex-1 flex flex-col min-h-0">{children}</div>
+          <ConsentBanner />
         </AuthProvider>
       </body>
     </html>

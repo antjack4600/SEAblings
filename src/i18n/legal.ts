@@ -28,7 +28,7 @@ const en: LegalCatalog = {
     title: "Terms of Use",
     intro: "These terms govern your use of SEAblings Only, a community news feed covering ASEAN and its member nations. By signing in or reading the feed you agree to them.",
     sections: [
-      { heading: "Who we are", body: "SEAblings Only is an independent community project. It is not affiliated with any government, news organisation or regional institution. Reading is free, there is no advertising, and membership is open to anyone who signs in with an email address." },
+      { heading: "Who we are", body: "SEAblings Only is an independent community project. It is not affiliated with any government, news organisation or regional institution. Reading is free, there is no advertising, and membership is open to anyone 13 years or older who signs in with an email address." },
       { heading: "Using the site", body: "Use the site lawfully and respectfully. Do not post unlawful, hateful or misleading material, do not impersonate others, and do not attempt to disrupt the service. Suggested stories are reviewed by Anthony before they appear in the feed." },
       { heading: "Regional names and flags", body: "Stories and language options are grouped by country to show the range of the region. The names and flags identify places only; they do not express a political position on any boundary or status." },
       { heading: "Changes and contact", body: "These terms may be updated as the community grows. The current version is always available on this page. Questions about these terms can be sent to AntJack4600@gmail.com." },
@@ -37,12 +37,12 @@ const en: LegalCatalog = {
   },
   privacy: {
     title: "Privacy Policy",
-    intro: "This policy explains what SEAblings Only collects, why it collects it, and the choices you have. It covers the news feed, comments, suggestions and account profiles.",
+    intro: "This policy explains what SEAblings Only collects, why it collects it, and the choices you have. It covers the news feed, comments, suggestions and account profiles. SEAblings Only is not directed to children under 13 and we do not knowingly collect personal information from children under 13.",
     sections: [
       { heading: "What we collect", body: "When you sign in, Firebase stores your email address and may send a verification email. Your profile — name, country, language, city, date of birth, bio and picture — is stored in our database. Comments and suggestions are stored with their text and time." },
-      { heading: "Cookies and tracking", body: "We run no advertising, analytics or tracking cookies of our own. The sign-in session is handled by Firebase. We do not use tracking pixels and we do not send your activity to advertising networks." },
+      { heading: "Cookies and tracking", body: "We run no advertising, analytics or tracking cookies of our own. Essential sign-in/session storage is handled by Firebase (Google). Embedded third-party videos (YouTube/Vimeo) may set cookies and load only if you allow them in cookie settings. We do not use tracking pixels and we do not send your activity to advertising networks." },
       { heading: "How we use it", body: "We use your data to manage your account, show your public profile, moderate discussion and deliver the feed. We do not sell your personal data and we do not share it with third parties for marketing." },
-      { heading: "Your choices", body: "You can edit your profile at any time and change your language in one click; the whole site follows. You can delete your account from Settings. For questions or correction requests, email AntJack4600@gmail.com." },
+      { heading: "Your choices", body: "You can edit your profile at any time and change your language in one click; the whole site follows. You can delete your account from Settings, which removes your account/profile data from SEAblings Only. You can manage cookie/media preferences via Cookie settings in the footer. For questions or correction requests, email AntJack4600@gmail.com." },
     ],
   },
 };

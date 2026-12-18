@@ -135,10 +135,12 @@ export default function ProfilePage() {
     }
     setBusy(true);
     try {
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch("/api/profile", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ uid: user.uid, username, name, country, language, gender, education, city, date_of_birth: dateOfBirth, bio, avatar: avatarPreview ?? null }),
+        headers,
+        body: JSON.stringify({ username, name, country, language, gender, education, city, date_of_birth: dateOfBirth, bio, avatar: avatarPreview ?? null }),
       });
       if (res.ok) {
         setMsg("profileSave");
@@ -158,7 +160,7 @@ export default function ProfilePage() {
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
+            <img src="/SEAb lings_Only_logo.svg" alt="" aria-hidden="true" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">{m.profileTitle}</h1>
           </div>
         </div>
@@ -167,7 +169,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-3">
               <img
                 src={avatarPreview ?? letterAvatar(user.displayName ?? user.email ?? "?")}
-                alt=""
+                alt="" aria-hidden="true"
                 className="h-16 w-16 rounded-full object-cover"
               />
               <div className="flex flex-col gap-1">

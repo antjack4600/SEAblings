@@ -23,10 +23,12 @@ export default function AdminBar() {
     setBusy(true);
     setMsg(null);
     try {
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch("/api/roles", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ callerUid: user.uid, callerEmail: user.email, targetUid: targetUid.trim(), role: "creator" }),
+        headers,
+        body: JSON.stringify({ targetUid: targetUid.trim(), role: "creator" }),
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j?.error || "Failed");
@@ -46,8 +48,9 @@ export default function AdminBar() {
     setBusy(true);
     setMsg(null);
     try {
-      const q = new URLSearchParams({ callerUid: user.uid, callerEmail: user.email ?? "" });
-      const res = await fetch(`/api/accounts/${encodeURIComponent(targetUid.trim())}?${q}`, { method: "DELETE" });
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders();
+      const res = await fetch(`/api/accounts/${encodeURIComponent(targetUid.trim())}`, { method: "DELETE", headers });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j?.error || "Failed");
       setMsg("Account deleted.");
@@ -65,8 +68,9 @@ export default function AdminBar() {
     setBusy(true);
     setMsg(null);
     try {
-      const q = new URLSearchParams({ callerUid: user.uid, callerEmail: user.email ?? "" });
-      const res = await fetch(`/api/comments/${id}?${q}`, { method: "DELETE" });
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders();
+      const res = await fetch(`/api/comments/${id}`, { method: "DELETE", headers });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j?.error || "Failed");
       setMsg("Comment erased.");

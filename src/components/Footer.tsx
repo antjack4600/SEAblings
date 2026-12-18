@@ -23,6 +23,7 @@ export default function Footer() {
         <a href="/contact" className={linkClass}>{m.footerContact}</a>
         <a href="/privacy-policy" className={linkClass}>{m.footerPrivacyPolicy}</a>
         <a href="/terms" className={linkClass}>{m.termsLink}</a>
+        <button type="button" className={linkClass} onClick={() => { try { localStorage.removeItem("sea_blings_consent"); window.dispatchEvent(new Event("sea-consent-change")); location.reload(); } catch {} }}>Cookie settings</button>
       </nav>
     </footer>
   );

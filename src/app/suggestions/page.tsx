@@ -72,7 +72,7 @@ export default function SuggestionsPage() {
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <img src="/SEAb lings_Only_logo.svg" alt="" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
+            <img src="/SEAb lings_Only_logo.svg" alt="" aria-hidden="true" width={32} height={32} className="w-8 h-8 object-cover rounded-md" />
             <h1 className="text-2xl font-bold text-foreground">Suggest a Story</h1>
           </div>
         </div>

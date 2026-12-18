@@ -37,10 +37,12 @@ export default function Comments({ postId }: { postId: number }) {
       return;
     }
     try {
+      const { authHeaders } = await import("@/lib/clientAuth");
+      const headers = await authHeaders({ "content-type": "application/json" });
       const res = await fetch("/api/comments", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ postId, userId: user.uid, body: text }),
+        headers,
+        body: JSON.stringify({ postId, body: text }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok) {
@@ -74,7 +76,7 @@ export default function Comments({ postId }: { postId: number }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Comment…"
-            className="flex-1 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-foreground/40"
+            className="flex-1 rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-foreground/55"
           />
           <button
             type="submit"
@@ -84,7 +86,7 @@ export default function Comments({ postId }: { postId: number }) {
           </button>
         </form>
       ) : (
-        <div className="text-xs text-foreground/50">{m.signInToComment}</div>
+        <div className="text-xs text-foreground/65">{m.signInToComment}</div>
       )}
       {msg && <p className="text-xs text-gold">{msg}</p>}
     </div>

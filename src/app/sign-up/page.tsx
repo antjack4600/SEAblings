@@ -41,6 +41,8 @@ export default function SignUpPage() {
   const [username, setUsername] = useState("");
   const [country, setCountry] = useState("");
   const [language, setLanguage] = useState("en");
+  const [ageOk, setAgeOk] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -68,6 +70,14 @@ export default function SignUpPage() {
       setMsg("Please select your country.");
       return;
     }
+    if (!ageOk) {
+      setMsg("You must be at least 13 years old to create an account.");
+      return;
+    }
+    if (!termsOk) {
+      setMsg("You must agree to the Terms of Use and Privacy Policy.");
+      return;
+    }
     setBusy(true);
     try {
       // Check username availability
@@ -87,12 +97,12 @@ export default function SignUpPage() {
         // Still allow account; user can request resend later, but warn them.
         console.error("sendEmailVerification failed", e);
       }
-      // Create profile
+      // Create profile (authenticated as the newly created user)
+      const token = await cred.user.getIdToken();
       await fetch("/api/profile", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          uid: cred.user.uid,
           username: username.trim(),
           country,
           language,
@@ -121,7 +131,7 @@ export default function SignUpPage() {
       <main className="relative z-10 min-h-full flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           <div className="text-center mb-4">
-            <img src="/SEAb lings_Only_logo.svg" alt="" width={84} height={84} className="logo-float mx-auto w-[84px] h-[84px] object-cover rounded-xl" />
+            <img src="/SEAb lings_Only_logo.svg" alt="" aria-hidden="true" width={84} height={84} className="logo-float mx-auto w-[84px] h-[84px] object-cover rounded-xl" />
           </div>
           <h1 className="text-2xl font-bold text-foreground mb-2 text-center">Create your account</h1>
           <p className="text-sm text-foreground/60 mb-6 text-center">Choose a username, set your country and language, then verify your email.</p>
@@ -158,6 +168,14 @@ export default function SignUpPage() {
                 <option key={l.code} value={l.code}>{l.label}</option>
               ))}
             </select>
+          </label>
+          <label className="flex items-start gap-2 text-sm text-foreground/70">
+            <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-1" required />
+            <span>I am at least 13 years old.</span>
+          </label>
+          <label className="flex items-start gap-2 text-sm text-foreground/70">
+            <input type="checkbox" checked={termsOk} onChange={(e) => setTermsOk(e.target.checked)} className="mt-1" required />
+            <span>I agree to the <a href="/terms" className="text-gold underline">Terms of Use</a> and <a href="/privacy-policy" className="text-gold underline">Privacy Policy</a>.</span>
           </label>
           <button type="submit" disabled={busy} className="min-h-[44px] rounded-md bg-accent px-3 py-2 font-medium text-background hover:bg-accent/90 disabled:opacity-50">
             {busy ? "Creating…" : "Create account"}

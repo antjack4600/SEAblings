@@ -22,10 +22,12 @@
 /* Light theme is opt-in via a class on <html>; tokens are overridden in place so
    every component keeps referencing the same variable names. */
 html.light {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #f5f5f5;
-  --border: rgba(13, 156, 168, 0.2);
+  --background: #f8fafc;
+  --foreground: #142033;
+  --card: #ffffff;
+  --accent: #0a7f8a;
+  --gold: #a16207;
+  --border: rgba(13, 156, 168, 0.28);
   color-scheme: light;
 }
 
@@ -462,6 +464,14 @@ button:focus-visible,
     animation: none;
   }
 }
+
+/* Mobile/consistency polish */
+button, [role="button"], a, input, select, textarea { -webkit-tap-highlight-color: rgba(13,156,168,0.2); }
+input, select, textarea { font-size: 16px; }
+@media (max-width: 640px) {
+  .feed-card { border-radius: 0.75rem; }
+}
+
 
 /* Feed sidebar — always visible on wide screens, a modal drawer on narrow ones. */
 .feed-shell {
