@@ -19,7 +19,7 @@ export const UNIQUE_COUNTRIES: string[] = [...new Set(LANGUAGES.map((l) => l.cou
 // so each country gets an equal share of the feed (plan §4).
 export function roundRobinFeed(limit = 30): Post[] {
   const rows = getDb()
-    .prepare("SELECT * FROM posts ORDER BY created_at DESC")
+    .prepare("SELECT * FROM posts WHERE COALESCE(hidden,0)=0 ORDER BY created_at DESC")
     .all() as Array<Record<string, unknown>>;
   const parsed = rows.map((r) => ({
     ...r,

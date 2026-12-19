@@ -2,8 +2,11 @@
   "name": "seablings-word",
   "version": "0.1.0",
   "private": true,
-  "author": { "name": "SEAblings Only", "email": "antjack4600@gmail.com" },
-  "description": "SEAblings Only — the community news feed of ASEAN",
+  "author": {
+    "name": "SEAblings Only",
+    "email": "antjack4600@gmail.com"
+  },
+  "description": "SEAblings Only \u2014 the community news feed of ASEAN",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "next dev",
@@ -14,27 +17,70 @@
     "electron:pack": "npm run build && electron-builder --dir",
     "electron:build:linux": "npm run build && electron-builder --linux --publish never",
     "electron:build:win": "npm run build && electron-builder --win --publish never",
-    "electron:build:mac": "npm run build && electron-builder --mac --publish never"
+    "electron:build:mac": "npm run build && electron-builder --mac --publish never",
+    "test:smoke": "playwright test",
+    "test:smoke:ci": "playwright test --reporter=line"
   },
   "build": {
     "appId": "com.seablings.only.desktop",
     "productName": "SEAblings Only",
-    "copyright": "Copyright © 2026 SEAblings Only",
+    "copyright": "Copyright \u00a9 2026 SEAblings Only",
     "npmRebuild": false,
-    "directories": { "output": "dist-electron" },
-    "files": ["electron/**/*", "package.json"],
-    "extraResources": [
-      { "from": ".next/standalone", "to": "app" },
-      { "from": ".next/standalone/node_modules", "to": "app/node_modules" },
-      { "from": ".next/static", "to": "app/.next/static" },
-      { "from": "public", "to": "app/public" },
-      { "from": "seed", "to": "seed-data" },
-      { "from": "electron/icons/icon.png", "to": "icon.png" }
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
     ],
-    "asarUnpack": ["**/node_modules/better-sqlite3/**/*"],
-    "win": { "target": "nsis", "icon": "electron/icons/icon.ico" },
-    "mac": { "target": ["dmg", "zip"], "icon": "electron/icons/icon.icns" },
-    "linux": { "target": ["AppImage", "deb"], "icon": "electron/icons/icon.png", "category": "News" }
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "app"
+      },
+      {
+        "from": ".next/standalone/node_modules",
+        "to": "app/node_modules"
+      },
+      {
+        "from": ".next/static",
+        "to": "app/.next/static"
+      },
+      {
+        "from": "public",
+        "to": "app/public"
+      },
+      {
+        "from": "seed",
+        "to": "seed-data"
+      },
+      {
+        "from": "electron/icons/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "electron/icons/icon.ico"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "electron/icons/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "electron/icons/icon.png",
+      "category": "News"
+    }
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

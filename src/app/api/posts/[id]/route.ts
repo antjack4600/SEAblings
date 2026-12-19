@@ -4,6 +4,14 @@ import { requireAuth } from "@/lib/authServer";
 import { isAdmin } from "@/lib/roles";
 import { rateLimit, clampString } from "@/lib/apiGuard";
 
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const id = Number((await params).id);
+  if (!Number.isFinite(id)) return NextResponse.json({ error: "bad id" }, { status: 400 });
+  const post = getPostById(id);
+  if (!post) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json(post);
+}
+
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(req);
   if (!auth.ok) return auth.res;

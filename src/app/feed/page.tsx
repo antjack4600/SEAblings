@@ -32,9 +32,9 @@ export default function FeedPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [country, setCountry] = useState<string | null>(null);
-  const visiblePosts = country
-    ? posts.filter((post) => post.country_code.toLowerCase() === country.toLowerCase())
-    : posts;
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState<string>("all");
+  const visiblePosts = posts;
 
   async function onSignOut() {
     try {
@@ -45,17 +45,21 @@ export default function FeedPage() {
   }
 
   useEffect(() => {
-    // Reload posts when auth or language changes; signed out, the gate below renders instead.
+    // Reload posts when auth/language/filters change; signed out, the gate below renders instead.
     if (!user) return;
-    reloadFeed();
+    const timer = setTimeout(() => { void reloadFeed(); }, query ? 250 : 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, lang]);
+  }, [user, lang, country, kind, query]);
 
   async function reloadFeed() {
-    const controller = new AbortController();
     setLoading(true);
     try {
-      const response = await fetch(`/api/feed?lang=${encodeURIComponent(lang)}`, { signal: controller.signal });
+      const params = new URLSearchParams({ lang });
+      if (country) params.set("country", country);
+      if (kind && kind !== "all") params.set("kind", kind);
+      if (query.trim()) params.set("q", query.trim());
+      const response = await fetch(`/api/feed?${params.toString()}`);
       if (!response.ok) throw new Error(`feed request failed: ${response.status}`);
       const data: unknown = await response.json();
       setPosts(Array.isArray(data) ? (data as Post[]) : []);
@@ -64,9 +68,6 @@ export default function FeedPage() {
     } finally {
       setLoading(false);
     }
-    // Note: this cleanup is returned from an async function, so it never becomes an effect
-    // cleanup — cancellation is best-effort only. Left as-is (no logic changes made here).
-    return () => controller.abort();
   }
 
   // While Firebase restores a persisted session, show a neutral placeholder (not the
@@ -105,11 +106,37 @@ export default function FeedPage() {
             <header className="flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-2xl font-bold text-foreground">{m.feedTitle}</h1>
             </header>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center" aria-label="Feed filters">
+              <label className="flex-1">
+                <span className="sr-only">Search posts</span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search posts, countries, topics..."
+                  className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
+                />
+              </label>
+              <label>
+                <span className="sr-only">Post type</span>
+                <select value={kind} onChange={(e) => setKind(e.target.value)} className="rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground">
+                  <option value="all">All types</option>
+                  <option value="text">Text</option>
+                  <option value="video">Video</option>
+                  <option value="poll">Poll</option>
+                </select>
+              </label>
+              {(country || query || kind !== "all") && (
+                <button type="button" onClick={() => { setCountry(null); setQuery(""); setKind("all"); }} className="rounded-md border border-border px-3 py-2 text-sm text-foreground/80 hover:bg-card">
+                  Clear filters
+                </button>
+              )}
+            </div>
             {/* Stories rail — horizontally scrollable ASEAN flag chips, centred above the posts. */}
             <FeedStories />
             {country ? (
               <p className="feed-filter-note" role="status">
-                Showing stories from <strong>{country}</strong> · use the sidebar to clear the filter.
+                Showing stories from <strong>{country}</strong>.
               </p>
             ) : null}
             {user ? (
