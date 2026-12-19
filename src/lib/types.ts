@@ -22,6 +22,8 @@ export interface Post {
   media_url: string | null;
   summary: string | null;
   created_at: string;
+  author_uid?: string | null;
+  hidden?: number;
   // Poll data (kind === "poll"): option labels + votes per option index (stringified index -> uids)
   poll_options?: string[];
   poll_votes?: Record<string, string[]>;

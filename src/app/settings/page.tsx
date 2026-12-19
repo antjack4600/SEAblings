@@ -183,6 +183,7 @@ export default function SettingsPage() {
               {delMsg && <p className="text-xs text-gold">{delMsg}</p>}
             </div>
             <div className="space-y-2">
+              <a href="/api/account/export" onClick={async (e)=>{e.preventDefault(); try{const t=await (await import('@/firebase')).getFirebaseAuth().currentUser?.getIdToken(); if(!t) return; const r=await fetch('/api/account/export',{headers:{authorization:`Bearer ${t}`}}); const blob=await r.blob(); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='seablings-my-data.json'; a.click(); URL.revokeObjectURL(url);}catch{}}} className="block w-full rounded-md border border-border px-3 py-2 text-center font-medium text-foreground/80 hover:bg-card">Download my data</a>
               <button
                 type="button"
                 onClick={signOutAccount}

@@ -22,6 +22,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
   alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
   title: "SEAblings Only — ASEAN News Feed",
   description: DESCRIPTION,
   openGraph: {

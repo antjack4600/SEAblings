@@ -207,6 +207,10 @@ export default function PostCard({
             {originalLabel}: {post.originalLanguage ?? post.language_code}
           </span>
         )}
+        <div className="flex gap-2 mt-2">
+          <a className="text-xs text-gold underline" href={`/posts/${post.id}`}>Open post</a>
+          <button type="button" className="text-xs text-foreground/65 underline" onClick={async ()=>{ if(!user) return; const reason=window.prompt('Reason for report'); if(!reason) return; const {authHeaders}=await import('@/lib/clientAuth'); const headers=await authHeaders({'content-type':'application/json'}); await fetch('/api/reports',{method:'POST',headers,body:JSON.stringify({postId:post.id,reason})}); alert('Report submitted.'); }}>Report</button>
+        </div>
         <Comments postId={post.id} />
       </div>
     </article>

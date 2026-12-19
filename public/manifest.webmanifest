@@ -1,0 +1,11 @@
+{
+  "name": "SEAblings Only",
+  "short_name": "SEAblings",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1B2D",
+  "theme_color": "#0A1B2D",
+  "icons": [
+    { "src": "/SEAb lings_Only_logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

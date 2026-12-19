@@ -71,9 +71,9 @@ export async function POST(req: Request) {
 
     const info = getDb()
       .prepare(
-        "INSERT INTO posts (language_code, country_code, kind, title, body, media_url, summary, created_at, poll_options, poll_votes) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?)"
+        "INSERT INTO posts (language_code, country_code, kind, title, body, media_url, summary, created_at, poll_options, poll_votes, author_uid) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?)"
       )
-      .run(language_code, country_code, kind, title, body, media_url, summary, poll_options, "[]");
+      .run(language_code, country_code, kind, title, body, media_url, summary, poll_options, "[]", auth.user.uid);
 
     const post = getDb().prepare("SELECT * FROM posts WHERE id = ?").get(info.lastInsertRowid);
     return NextResponse.json({ ok: true, post });

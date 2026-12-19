@@ -120,15 +120,35 @@ export function getDb(): Database.Database {
         );
       `);
     }
-    // Migration: authored multilingual headlines live on the post itself.
+
+    // Migration: post ownership (who created the post).
     const postCols = db.prepare("PRAGMA table_info(posts)").all() as Array<{ name: string }>;
-    if (!postCols.some((c) => c.name === "translations")) {
+    if (!postCols.some((c) => c.name === "author_uid")) {
+      db.exec("ALTER TABLE posts ADD COLUMN author_uid TEXT");
+    }
+    if (!postCols.some((c) => c.name === "hidden")) {
+      db.exec("ALTER TABLE posts ADD COLUMN hidden INTEGER DEFAULT 0");
+    }
+    // Migration: reports for moderation.
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        post_id INTEGER,
+        comment_id INTEGER,
+        reporter_uid TEXT,
+        reason TEXT,
+        created_at TEXT DEFAULT (datetime('now'))
+      );
+    `);
+    // Migration: authored multilingual headlines live on the post itself.
+    const postCols2 = db.prepare("PRAGMA table_info(posts)").all() as Array<{ name: string }>;
+    if (!postCols2.some((c) => c.name === "translations")) {
       db.exec("ALTER TABLE posts ADD COLUMN translations TEXT");
     }
-    if (!postCols.some((c) => c.name === "poll_options")) {
+    if (!postCols2.some((c) => c.name === "poll_options")) {
       db.exec("ALTER TABLE posts ADD COLUMN poll_options TEXT");
     }
-    if (!postCols.some((c) => c.name === "poll_votes")) {
+    if (!postCols2.some((c) => c.name === "poll_votes")) {
       db.exec("ALTER TABLE posts ADD COLUMN poll_votes TEXT");
     }
     // Seed only posts that have no translations yet; never overwrite edits.
@@ -182,7 +202,7 @@ export function seedDb(): void {
 }
 
 export function getPosts(limit = 50): Post[] {
-  const rows = getDb().prepare("SELECT * FROM posts ORDER BY created_at DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
+  const rows = getDb().prepare("SELECT * FROM posts WHERE COALESCE(hidden,0)=0 ORDER BY created_at DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
   return rows.map((r) => {
     // poll_votes is JSON text. Legacy array-shaped values are dropped, and
     // malformed JSON falls back to undefined rather than throwing and breaking
@@ -262,6 +282,45 @@ export function deleteAccountByUid(uid: string): void {
 
 export function deleteCommentById(id: number): void {
   getDb().prepare("DELETE FROM comments WHERE id = ?").run(id);
+}
+
+export function getPostById(id: number): Post | null {
+  const r = getDb().prepare("SELECT * FROM posts WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+  if (!r) return null;
+  let poll_votes: Record<string, string[]> | undefined;
+  if (r.poll_votes) {
+    try { const parsed = JSON.parse(String(r.poll_votes)); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) poll_votes = parsed as Record<string,string[]>; } catch {}
+  }
+  return { ...r, poll_options: r.poll_options ? JSON.parse(String(r.poll_options)) : undefined, poll_votes } as unknown as Post;
+}
+
+export function deletePostById(id: number): void {
+  const d = getDb();
+  d.prepare("DELETE FROM comments WHERE post_id = ?").run(id);
+  d.prepare("DELETE FROM reports WHERE post_id = ?").run(id);
+  d.prepare("DELETE FROM posts WHERE id = ?").run(id);
+}
+
+export function updatePostById(id: number, fields: { title?: string|null; body?: string|null; summary?: string|null }): void {
+  getDb().prepare("UPDATE posts SET title = COALESCE(?, title), body = COALESCE(?, body), summary = COALESCE(?, summary) WHERE id = ?")
+    .run(fields.title ?? null, fields.body ?? null, fields.summary ?? null, id);
+}
+
+export function addReport(input: { postId?: number|null; commentId?: number|null; reporterUid?: string|null; reason: string }): number {
+  const info = getDb().prepare("INSERT INTO reports (post_id, comment_id, reporter_uid, reason) VALUES (?,?,?,?)")
+    .run(input.postId ?? null, input.commentId ?? null, input.reporterUid ?? null, input.reason);
+  return Number(info.lastInsertRowid);
+}
+
+export function exportUserData(uid: string) {
+  const d = getDb();
+  return {
+    profile: d.prepare("SELECT * FROM profiles WHERE uid = ?").get(uid) ?? null,
+    user: d.prepare("SELECT * FROM users WHERE uid = ?").get(uid) ?? null,
+    comments: d.prepare("SELECT * FROM comments WHERE user_id = ? ORDER BY id DESC").all(uid),
+    posts: d.prepare("SELECT * FROM posts WHERE author_uid = ? ORDER BY id DESC").all(uid),
+    friends: d.prepare("SELECT * FROM friends WHERE liker_uid = ? OR liked_uid = ?").all(uid, uid),
+  };
 }
 
 export interface Profile {
